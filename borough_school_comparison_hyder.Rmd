@@ -8,6 +8,9 @@ output: github_document
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, message = FALSE)
 source("clean_data.R")
+cafeteria_data = clean_cafeteria_data()
+violations = cafeteria_data$violations
+inspections = cafeteria_data$inspections
 
 fmt_pct = scales::label_percent(accuracy = 0.1)
 
