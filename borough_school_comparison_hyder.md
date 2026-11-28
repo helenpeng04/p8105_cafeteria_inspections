@@ -1,0 +1,63 @@
+p8105_final_borough_school_comparison_hyder
+================
+Hyder Said
+2026-11-28
+
+## Overview
+
+We analyzed 7,900 NYC school cafeteria inspections from January 2025
+through November 25, 2026. We counted each inspection once and included
+inspections with no cited violations in the denominator.
+
+**What is a critical violation?** NYC DOHMH defines critical violations
+as those most likely to contribute to foodborne illness. We counted an
+inspection as having a critical violation if it included at least one
+citation coded `C` (critical violation), `CH` (public health hazard), or
+`CP` (serious pre-permit violation). [NYC DOHMH inspection data and data
+dictionary](https://data.cityofnewyork.us/Health/DOHMH-School-Cafeteria-Inspections-2020-Present-/5ery-qagt)
+
+The citywide chart shows each cafeteria permit category separately. For
+the public–private comparison within each borough, we combined the three
+private permit categories into one group.
+
+## Public school cafeteria inspections by borough
+
+![](borough_school_comparison_hyder_files/figure-gfm/public-by-borough-1.png)<!-- -->
+
+Among public school cafeterias, Manhattan had the highest share of
+inspections with a critical violation (31.1%), and Staten Island had the
+lowest (17.1%). Brooklyn (28.9%) and Queens (28.8%) were nearly
+identical.
+
+## Critical violations by cafeteria permit type
+
+![](borough_school_comparison_hyder_files/figure-gfm/citywide-comparison-1.png)<!-- -->
+
+Across the three private permit categories, at least one critical
+violation was cited in 51.6% of inspections (1,279 of 2,477), compared
+with 27.5% of public school cafeteria inspections (1,490 of 5,423).
+Across the private categories, the share ranged from 25.9% among
+cafeterias with unspecified profit status to 56.7% among nonprofit
+cafeterias.
+
+## Public and private school cafeteria inspections within each borough
+
+| Borough | Public | Private | Private − public (percentage points) |
+|:---|:---|:---|:---|
+| Bronx | 23.8% (254/1,065) | 39.2% (161/411) | +15.3 |
+| Brooklyn | 28.9% (492/1,700) | 58.9% (632/1,073) | +30.0 |
+| Manhattan | 31.1% (276/887) | 48.0% (273/569) | +16.9 |
+| Queens | 28.8% (407/1,415) | 50.9% (172/338) | +22.1 |
+| Staten Island | 17.1% (61/356) | 47.7% (41/86) | +30.5 |
+
+Inspections with at least one critical violation, % (n/N).
+
+![](borough_school_comparison_hyder_files/figure-gfm/borough-sector-plot-1.png)<!-- -->
+
+In all five boroughs, critical violations were cited in a higher share
+of private than public school cafeteria inspections. The gap ranged from
+15.3 percentage points in the Bronx to 30.5 in Staten Island, with
+Brooklyn close behind at 30.0. Staten Island had 86 private cafeteria
+inspections, compared with 1,073 in Brooklyn. Because the analysis
+counts inspection visits, cafeterias inspected more often contribute
+more to these percentages.
