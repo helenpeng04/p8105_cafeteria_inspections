@@ -41,3 +41,27 @@ inspections =
     has_critical = any(is_critical),
     .groups = "drop"
   )
+
+# Check for missing fields, unexpected severity codes, and exact duplicate rows
+violations |>
+  summarize(
+    missing_cafeteria_id = sum(is.na(cafeteria_id)),
+    missing_borough = sum(is.na(borough)),
+    missing_site_type = sum(is.na(site_type)),
+    citations_missing_severity = sum(!is.na(violation_code) & is.na(severity)),
+    unexpected_severity = sum(
+      !is.na(severity) & !severity %in% c("A", "AV", "C", "CH", "CP", "G", "NV")
+    )
+  )
+
+sum(duplicated(violations))
+
+# List inspections whose rows disagree on borough or cafeteria type
+violations |>
+  group_by(cafeteria_id, inspection_date) |>
+  summarize(
+    n_boroughs = n_distinct(borough),
+    n_site_types = n_distinct(site_type),
+    .groups = "drop"
+  ) |>
+  filter(n_boroughs > 1 | n_site_types > 1)
