@@ -1,0 +1,258 @@
+---
+title: "Geographic Analysis"
+output: html_document
+---
+
+```{r setup, include = FALSE}
+library(tidyverse)
+
+knitr::opts_chunk$set(
+  fig.width = 6,
+  fig.asp = .6,
+  out.width = "90%"
+)
+
+theme_set(theme_minimal() + theme(legend.position = "bottom"))
+
+options(
+  ggplot2.continuous.colour = "viridis",
+  ggplot2.continuous.fill = "viridis"
+)
+
+scale_colour_discrete = scale_colour_viridis_d
+scale_fill_discrete = scale_fill_viridis_d
+```
+
+```{r import data}
+library(tidyverse)
+library(plotly)
+
+cafe_inspec = read_csv(
+  "https://data.cityofnewyork.us/api/v3/views/5ery-qagt/query.csv")
+```
+
+```{r clean data}
+cafe_2025_2026 = cafe_inspec |> 
+  filter(year(inspectiondate) %in% c(2025, 2026)) |> 
+  select(entityid, schoolname, borough,lastinspection, inspectiondate, site_type, level, violationdescription, latitude, longitude)
+```
+
+# Quick EDA
+
+The following table provides a quick overview of number of schools, inspections, and violations by borough. Each school may have multiple inspections, and each inspection may result in multiple violations, including critical violations.
+
+```{r}
+bind_rows(
+  cafe_2025_2026 |>
+    group_by(borough) |>
+    summarize(
+      n_schools = n_distinct(entityid),
+      n_inspections = n_distinct(entityid, inspectiondate),
+      n_violations = sum(!is.na(violationdescription)),
+      n_crit_violations = sum(level %in% c("C","CH","CP"))
+    ),
+  cafe_2025_2026 |>
+    summarize(
+      borough = "Overall",
+      n_schools = n_distinct(entityid),
+      n_inspections = n_distinct(entityid, inspectiondate),
+      n_violations = sum(!is.na(violationdescription)),
+      n_crit_violations = sum(level %in% c("C","CH","CP"))
+    )
+) |> knitr::kable()
+
+```
+
+```{r}
+cafe_2025_2026 |>
+  group_by(borough) |>
+  count(level) |>
+  pivot_wider(
+    names_from = level,
+    values_from = n
+  )
+```
+
+# Map 1: Individual cafeteria locations
+
+```{r plotly_map}
+
+# Wanted to also have a hovertext of level but level for certain school changes over time, instead I'll do number of inspections 
+
+cafe_2025_2026 |>
+  filter(
+    !is.na(latitude),
+    !is.na(longitude),
+    latitude != 0,
+    longitude != 0
+  ) |> 
+  group_by(schoolname) |> 
+  mutate(
+    n_inspections = n_distinct(inspectiondate)
+  ) |>  
+  plot_ly(
+    x = ~longitude,
+    y = ~latitude,
+    type = "scatter",
+    mode = "markers",
+    color = ~borough,
+    colors = "viridis",
+    text = ~str_c(
+      "School: ", schoolname,
+      "\nBorough: ", borough,
+      "\nNumber of Inspections: ", n_inspections
+    ),
+    hoverinfo = "text",
+    marker = list(size = 8, opacity = 0.6)
+  ) |>
+  layout(
+    title = "NYC School Cafeterias Inspected in 2025-2026",
+    xaxis = list(title = "Longitude"),
+    yaxis = list(title = "Latitude"),
+    legend = list(title = list(text = "Borough"))
+  )
+
+```
+
+Turn the previous map into a leaflet map.
+
+Data dictionary says that if `lastinspection` is null that means that school has yet to have an inspection. With this plot I will take that into consideration.
+
+```{r leaflet_map}
+library(leaflet)
+#TODO: add private vs. public in hovertext
+cafe_inspec |> filter(is.na(lastinspection)) # okay there isn't any??
+
+pal = colorFactor(
+  palette = "viridis",
+  domain = cafe_2025_2026$borough
+)
+
+cafe_2025_2026 |>
+  filter(
+    !is.na(latitude),
+    !is.na(longitude),
+    latitude != 0,
+    longitude != 0
+  ) |>
+  group_by(entityid) |>
+  mutate(
+    n_inspections = n_distinct(inspectiondate)) |>  
+  leaflet() |> 
+  addTiles() |> 
+  addCircleMarkers(
+    lng = ~longitude,
+    lat = ~latitude,
+    color = ~pal(borough),
+    radius = 0.5,
+    popup = ~str_c(
+      "School: ", schoolname,
+      "<br>Number of Inspections: ", n_inspections,
+      "<br>Last Inspection Date: ", ifelse(
+        is.na(lastinspection), "Not Available", as.character(lastinspection))
+      )
+  )
+
+```
+
+I filtered for rows with missing `lastinspection` and there isn't any so I guess we are good. There are no schools in this dataset that have yet to have an inspection.
+
+Building onto that now I'm investigating, how does school cafeteria inspection frequency vary across NYC boroughs?
+
+```{r heatmap}
+library(leaflet.extras)
+
+cafe_2025_2026 |>
+  filter(
+    !is.na(latitude),
+    !is.na(longitude),
+    latitude != 0,
+    longitude != 0
+  ) |>
+  group_by(entityid) |>
+  mutate(
+    n_inspections = n_distinct(inspectiondate)) |> 
+  distinct(entityid, .keep_all = TRUE) |>  
+  leaflet() |>
+  addTiles() |> 
+  addHeatmap(
+    lng = ~longitude,
+    lat = ~latitude,
+    intensity = ~n_inspections,
+    blur = 20,
+    max = 1,
+    radius = 15
+  )
+```
+
+To be honest I don't think this map really shows anything, so instead I will return to that EDA table in the beginning just focusing on `n_schools` and `n_inspections`.
+
+```{r}
+cafe_2025_2026 |>
+    group_by(borough) |>
+    summarize(
+      n_schools = n_distinct(entityid),
+      n_inspections = n_distinct(entityid, inspectiondate),
+      inspections_per_school = round(n_inspections / n_schools, 2)
+    ) |> knitr::kable()
+
+```
+
+From this table, it appears that each school has approximately 3–4 inspections on average. We could do a Chi-square goodness-of-fit test to investigate whether the distribution of inspections across boroughs is proportional to the number of schools in each borough.
+
+```{r chi-square_test}
+borough_summary = cafe_2025_2026 |> 
+  group_by(borough) |> 
+  summarize(
+    n_schools = n_distinct(entityid),
+    n_inspections = n_distinct(entityid, inspectiondate)
+  ) |> 
+  mutate(
+    school_proportion = n_schools / sum(n_schools),
+    expected_inspection = school_proportion * sum(n_inspections)
+  )
+
+chisq.test(
+  x = borough_summary$n_inspections,
+  p = borough_summary$school_proportion
+)
+
+borough_summary |> 
+  mutate(
+    residuals = chisq.test(
+      x = borough_summary$n_inspections,
+      p = borough_summary$school_proportion)$residuals
+  )
+
+```
+
+Oh wait, I forgot that a chi-square test requires independent observations. In this case, the independence assumption may not hold because some schools have multiple inspections, meaning that inspections conducted at the same school may not be independent of one another.
+
+How would I do this? I think trying to investigate whether inspection count is proportional to school count is a good path to go down because some boroughs may be receiving disproportionately fewer inspections, while other boroughs may be receiving disproportionately more inspections. If there are disparities it could raise policy concerns if some areas are not receiving sufficient inspection coverage. If the assumptions were held this chi-square test would indicate that the distributions significantly differ from what we expect, meaning the inspection frequency is not proportional to the school count in each borough.
+
+The more I think about it, the more I think maybe having more or fewer inspections than expected is not necessarily a bad thing. Inspection frequency may be influenced by other factors, such as previous violations, follow-up inspections, complaints, and other food safety concerns. These factors are not something I can fully investigate with this dataset, so further research would be needed before drawing conclusions about potential disparities in inspection coverage.
+
+Given the potential violation of the independence assumption, I'm also not sure if I can include the chi-square goodness-of-fit test in the report, so for now, I'll focus on comparing the proportion of schools in each borough with the proportion of inspections conducted there and discuss the results descriptively. I'll ask the TA about this.
+
+```{r table_prop_school_inspection}
+cafe_2025_2026 |>
+  group_by(borough) |>
+  summarize(
+    n_schools = n_distinct(entityid),
+    n_inspections = n_distinct(entityid, inspectiondate)
+  ) |>
+  mutate(
+    school_proportion = n_schools / sum(n_schools),
+    inspection_proportion = n_inspections / sum(n_inspections),
+    proportion_difference = inspection_proportion - school_proportion
+  ) |> 
+  knitr::kable()
+```
+
+From this table, the inspection proportions were relatively similar to the school proportions across boroughs, suggesting that the overall distribution of inspections was broadly consistent with the distribution of schools.
+
+# Map 2: Critical Violation Rates
+
+A borough-level map, shading each borough according to its proportion of inspections with critical violations.
+
+Does the number of inspections correlate with less critical violations?
