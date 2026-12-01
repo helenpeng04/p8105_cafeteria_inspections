@@ -42,6 +42,8 @@ clean_cafeteria_data = function(
     summarize(
       borough = first(borough),
       site_type = first(site_type),
+      latitude = first(latitude),
+      longitude = first(longitude),
       n_violations = sum(!is.na(violation_code)),
       has_critical = any(is_critical),
       .groups = "drop"

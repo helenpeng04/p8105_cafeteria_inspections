@@ -23,18 +23,17 @@ scale_colour_discrete = scale_colour_viridis_d
 scale_fill_discrete = scale_fill_viridis_d
 ```
 
-```{r import data}
+```{r}
 library(tidyverse)
 library(plotly)
 
 cafe_inspec = read_csv(
   "https://data.cityofnewyork.us/api/v3/views/5ery-qagt/query.csv")
-```
 
-```{r clean data}
-cafe_2025_2026 = cafe_inspec |> 
-  filter(year(inspectiondate) %in% c(2025, 2026)) |> 
+cafe_2025_2026 = cafe_inspec |>
+  filter(year(inspectiondate) %in% c(2025, 2026)) |>
   select(entityid, schoolname, borough,lastinspection, inspectiondate, site_type, level, violationdescription, latitude, longitude)
+
 ```
 
 # Quick EDA
@@ -251,8 +250,120 @@ cafe_2025_2026 |>
 
 From this table, the inspection proportions were relatively similar to the school proportions across boroughs, suggesting that the overall distribution of inspections was broadly consistent with the distribution of schools.
 
+## Redo with timeframe we selected
+
+```{r}
+library(leaflet)
+source("clean_data.R")
+cafeteria_data = clean_cafeteria_data()
+violations = cafeteria_data[["violations"]]
+inspections = cafeteria_data[["inspections"]]
+
+pal = colorFactor(
+  palette = "viridis",
+  domain = inspections$borough
+)
+
+inspections |>
+  filter(
+    !is.na(latitude),
+    !is.na(longitude),
+    latitude != 0,
+    longitude != 0
+  ) |>
+  group_by(cafeteria_id) |>
+  mutate(
+    n_inspections = n_distinct(inspection_date),
+    last_inspection = max(inspection_date, na.rm = TRUE)
+  ) |>
+  ungroup() |>
+  leaflet() |> 
+  addTiles() |> 
+  addCircleMarkers(
+    lng = ~longitude,
+    lat = ~latitude,
+    color = ~pal(borough),
+    radius = 0.5,
+    popup = ~str_c(
+      "Cafeteria ID: ", cafeteria_id,
+      "<br>Number of Inspections: ", n_inspections,
+      "<br>Last Inspection Date: ", as.character(last_inspection)
+    )
+  )
+```
+
 # Map 2: Critical Violation Rates
 
 A borough-level map, shading each borough according to its proportion of inspections with critical violations.
 
 Does the number of inspections correlate with less critical violations?
+
+```{r}
+critical_rates =
+  inspections |>
+  mutate(
+    borough = toupper(borough)
+  ) |>
+  group_by(borough) |>
+  summarize(
+    n_inspections = n(),
+    n_critical = sum(has_critical),
+    critical_rate = n_critical / n_inspections,
+    .groups = "drop"
+  )
+
+# Retrieve NYC borough boundaries
+borough_boundaries =
+  tigris::counties(state = "NY", cb = TRUE) |>
+  filter(NAME %in% c(
+    "Bronx", "Kings", "New York", "Queens", "Richmond"
+  )) |>
+  mutate(
+    borough = case_when(
+      NAME == "Bronx" ~ "BRONX",
+      NAME == "Kings" ~ "BROOKLYN",
+      NAME == "New York" ~ "MANHATTAN",
+      NAME == "Queens" ~ "QUEENS",
+      NAME == "Richmond" ~ "STATEN ISLAND"
+    )
+  ) |>
+  left_join(critical_rates, by = "borough")
+
+pal = colorNumeric(
+  palette = "viridis",
+  domain = borough_boundaries$critical_rate
+)
+
+borough_boundaries |>
+  leaflet() |>
+  addTiles() |>
+  addPolygons(
+    fillColor = ~pal(critical_rate),
+    fillOpacity = 0.7,
+    color = "white",
+    weight = 2,
+    opacity = 1,
+    popup = ~str_c(
+      "<b>", borough, "</b>",
+      "<br>Number of Inspections: ", n_inspections,
+      "<br>Critical Inspections: ", n_critical,
+      "<br>Critical Violation Rate: ",
+      scales::percent(critical_rate, accuracy = 0.01)
+    ),
+    highlightOptions = highlightOptions(
+      weight = 4,
+      color = "black",
+      bringToFront = TRUE
+    )
+  ) |>
+  addLegend(
+    pal = pal,
+    values = ~critical_rate,
+    title = "Critical Violation Rate",
+    position = "bottomright",
+    labFormat = labelFormat(
+      transform = function(x) 100 * x,
+      suffix = "%"
+    )
+  )
+```
