@@ -1,0 +1,71 @@
+---
+title: "Lin_most_common_types"
+date: "2026-12-02"
+output: github_document
+---
+```{r setup, include=FALSE}
+source("clean_data.R")
+cafeteria_data = clean_cafeteria_data()
+violations = cafeteria_data$violations
+```
+
+## Most frequently cited critical violations
+
+I counted citations by violation code and ranked the ten most frequently cited codes. Because a single inspection can result in multiple citations, the figure shows citation counts. The accompanying table provides the recorded description for each code.
+
+```{r top-critical-violations, echo=FALSE, fig.width=8, fig.height=5.5}
+
+critical_violations = violations |>
+  filter(is_critical, !is.na(violation_code))
+
+critical_counts = critical_violations |>
+  count(violation_code, name = "n_citations") |>
+  arrange(desc(n_citations), violation_code)
+
+top10_critical = critical_counts |>
+  slice_head(n = 10)
+
+citation_counts = setNames(
+  critical_counts$n_citations,
+  critical_counts$violation_code
+)
+```
+
+## Top 10 Critical Violation Codes
+```{r echo = FALSE}
+top10_critical |>
+  mutate(violation_code = fct_rev(fct_inorder(violation_code))) |>
+  ggplot(aes(x = n_citations, y = violation_code)) +
+  geom_col(fill = "#28658A", width = 0.75) +
+  scale_x_continuous(labels = scales::label_comma()) +
+  labs(
+    x = "Number of citations",
+    y = "Violation code"
+  ) +
+  theme_minimal() +
+  theme(panel.grid.major.y = element_blank())
+```
+
+## Descriptions cited critical violation codes
+
+```{r top10-violation-descriptions, echo=FALSE}
+violation_labels = critical_violations |>
+  semi_join(top10_critical, by = "violation_code") |>
+  filter(!is.na(violation_description)) |>
+  count(violation_code, violation_description, name = "n_description") |>
+  arrange(violation_code, desc(n_description), violation_description) |>
+  distinct(violation_code, .keep_all = TRUE) |>
+  select(violation_code, violation_description)
+
+top10_critical |>
+  left_join(violation_labels, by = "violation_code") |>
+  select(violation_code, violation_description) |>
+  knitr::kable(
+    col.names = c("Violation code", "Description"),
+  )
+```
+
+Evidence of mice or the presence of live mice (04L) was the most frequently cited critical violation, with `r scales::comma(citation_counts[["04L"]])` citations. It was cited more than twice as often as either cold food held above required temperatures (02G, `r scales::comma(citation_counts[["02G"]])` citations) or inadequate protection of food, supplies, or equipment from contamination (06C, `r scales::comma(citation_counts[["06C"]])` citations).
+
+Other frequently cited violations involved flies or other nuisance pests (04N), live cockroaches (04M), and hot food held below the required temperature (02B). Together, these findings show that pest activity and improper holding temperatures appeared repeatedly among the most frequently cited critical violations. Since a cafeteria can be inspected and cited more than once, the counts describe how often violations were recorded during the study period.
+
