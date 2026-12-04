@@ -6,6 +6,8 @@ output: github_document
 ---
 
 ```{r setup, include=FALSE}
+library(tidyverse)
+
 source("clean_data.R")
 cafeteria_data = clean_cafeteria_data()
 violations = cafeteria_data$violations
@@ -29,25 +31,27 @@ scale_fill_discrete = scale_fill_viridis_d
 
 ## create month variable and public/private variable
 
-- check true ~ private
-
 ```{r}
-Inspection_df = 
+inspection_df = 
   inspections |> 
   mutate(
     month = lubridate::floor_date(inspection_date, unit = "month"),
     school_sector = case_when(
-    site_type == "FSE (Public School Cafeteria)" ~ "Public", 
-    TRUE ~ "Private"))
+      site_type == "FSE (Public School Cafeteria)" ~ "Public", 
+      TRUE ~ "Private"))
 ```
 
-## count inspections per month + proportion of inspections with critical violations by borough and by school type
+## Inspections per month
 
 ```{r}
-Inspection_df |> 
+inspection_df |> 
   count(month, name = "n_inspections")
+```
 
-Inspection_df |> 
+## Proportion of inspections with critical violations by borough and by school type
+
+```{r}
+inspection_df |> 
   group_by(borough, month) |> 
   summarize(
     n_inspections = n(),
@@ -62,14 +66,14 @@ Inspection_df |>
     x = "Month", y = "Proportion with Critical Violation", 
     color = "Borough") 
 
-Inspection_df |> 
+inspection_df |> 
   group_by(school_sector, month) |> 
   summarize(
     n_inspections = n(),
     n_critical = sum(has_critical),
     proportion_critical = n_critical / n_inspections) |>
   ungroup() |> 
-  mutate(borough = forcats::fct_reorder(school_sector, proportion_critical)) |>
+  mutate(school_sector = forcats::fct_reorder(school_sector, proportion_critical)) |>
   ggplot(aes(x = month, y = proportion_critical, color = school_sector)) +
   geom_point() + geom_line() + 
   labs(
@@ -78,14 +82,15 @@ Inspection_df |>
     color = "School Sector") 
 ```
 
-## proportion of critical status / n inspections in 2025 vs 2026
+## Proportion of Inspections with Critical Violation (2025 vs 2026)
+
 ```{r}
-Inspection_df |> 
-  mutate(year = lubridate::year(inspection_date)) |> 
+inspection_df |> 
+  mutate(year = lubridate::floor_date(inspection_date, unit = "year")) |> 
   group_by(borough, year) |> 
   summarize(
     n_inspections = n(),
-    n_critical = sum(has_critical),
+    n_critical = sum(),
     proportion_critical = n_critical / n_inspections) |> 
   select(borough, year, proportion_critical) |> 
   pivot_wider(
@@ -98,19 +103,93 @@ Inspection_df |>
 
 ```{r}
 violations |> 
-  filter(!is.na(severity)) |> 
-  mutate(year = lubridate::year(inspection_date)) |> 
+  drop_na(severity) |> 
+  mutate(year = lubridate::floor_date(inspection_date, unit = "year")) |> 
   group_by(year, severity) |> 
   summarize(n = n()) |> 
   pivot_wider(
     names_from = severity, 
-    values_from = n)
+    values_from = n) |> 
+  knitr::kable()
+```
 
+## severity by month
+
+```{r}
 violations |> 
   filter(!is.na(severity)) |> 
   mutate(month = lubridate::floor_date(inspection_date, unit = "month")) |> 
   ggplot(aes(x = month, fill = severity)) + 
   geom_bar()
 ```
+
+## Did the most common critical violations become more or less commmon from 2025 to 2026? 
+
+- top 5 critical codes
+- 2025 vs 2026 table
+
+```{r}
+critical_df =
+  violations |> 
+  filter(severity %in% c("C", "CH", "CP")) |> 
+  count(violation_code, name = "n_citations") |> 
+  filter(min_rank(desc(n_citations)) < 6)
+
+code_year_df =
+  violations |> 
+  filter(violation_code %in% c("04L", "02G", "06C", "04N", "04A")) |> 
+  mutate(year = lubridate::floor_date(inspection_date, unit = "year")) |> 
+  count(year, violation_code, name = "n_citations")
+
+inspections_year_df = 
+  inspection_df |> 
+  mutate(year = lubridate::floor_date(inspection_date, unit = "year")) |> 
+  count(year, name = "n_inspections")
+
+code_rate_year_df = 
+  left_join(code_year_df, inspections_year_df, by = "year")
+
+code_rate_year_df |> 
+  mutate(proportion_cited = n_citations / n_inspections) |> 
+  select(violation_code, year, proportion_cited) |> 
+  pivot_wider(
+    names_from = year,
+    values_from = proportion_cited) |> 
+  knitr::kable(digits = 3)
+```
+
+```{r}
+code_month_df = 
+  violations |> 
+  filter(violation_code %in% c("04L", "02G", "06C", "04N", "04A")) |> 
+  mutate(month = lubridate::floor_date(inspection_date, unit = "month")) |> 
+  count(month, violation_code, name = "n_citations")
+
+inspections_month_df = 
+  inspection_df |> 
+  count(month, name = "n_inspections")
+
+code_rate_month_df = 
+  left_join(code_month_df, inspections_month_df, by = "month")
+
+code_rate_month_df |> 
+  mutate(
+    proportion_cited = n_citations / n_inspections,
+    violation_code = fct_recode(
+    violation_code,
+    "Mice (04L)" = "04L",
+    "Cold food too warm (02G)" = "02G",
+    "Food not protected (06C)" = "06C",
+    "Flies or pests (04N)" = "04N",
+    "No food protection certificate (04A)" = "04A")) |> 
+  ggplot(aes(x = month, y = proportion_cited, color = violation_code)) +
+  geom_point() + geom_line() + 
+  labs(
+    title = "Proportion of Inspections by Violation Code",
+    x = "Month", y = "Proportion of Inspections Citing Code", 
+    color = "Violation") 
+```
+
+
 
 

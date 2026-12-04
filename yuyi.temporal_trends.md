@@ -5,22 +5,20 @@ Yuyi Lin
 
 ## create month variable and public/private variable
 
-- check true ~ private
-
 ``` r
-Inspection_df = 
+inspection_df = 
   inspections |> 
   mutate(
     month = lubridate::floor_date(inspection_date, unit = "month"),
     school_sector = case_when(
-    site_type == "FSE (Public School Cafeteria)" ~ "Public", 
-    TRUE ~ "Private"))
+      site_type == "FSE (Public School Cafeteria)" ~ "Public", 
+      TRUE ~ "Private"))
 ```
 
-## count inspections per month + proportion of inspections with critical violations by borough and by school type
+## Inspections per month
 
 ``` r
-Inspection_df |> 
+inspection_df |> 
   count(month, name = "n_inspections")
 ```
 
@@ -39,8 +37,10 @@ Inspection_df |>
     ## 10 2025-10-01           398
     ## # ℹ 13 more rows
 
+## Proportion of inspections with critical violations by borough and by school type
+
 ``` r
-Inspection_df |> 
+inspection_df |> 
   group_by(borough, month) |> 
   summarize(
     n_inspections = n(),
@@ -63,17 +63,17 @@ Inspection_df |>
     ## ℹ Use `summarise(.by = c(borough, month))` for per-operation grouping
     ##   (`?dplyr::dplyr_by`) instead.
 
-<img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-2-1.png" alt="" width="90%" />
+<img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-3-1.png" alt="" width="90%" />
 
 ``` r
-Inspection_df |> 
+inspection_df |> 
   group_by(school_sector, month) |> 
   summarize(
     n_inspections = n(),
     n_critical = sum(has_critical),
     proportion_critical = n_critical / n_inspections) |>
   ungroup() |> 
-  mutate(borough = forcats::fct_reorder(school_sector, proportion_critical)) |>
+  mutate(school_sector = forcats::fct_reorder(school_sector, proportion_critical)) |>
   ggplot(aes(x = month, y = proportion_critical, color = school_sector)) +
   geom_point() + geom_line() + 
   labs(
@@ -89,17 +89,17 @@ Inspection_df |>
     ## ℹ Use `summarise(.by = c(school_sector, month))` for per-operation grouping
     ##   (`?dplyr::dplyr_by`) instead.
 
-<img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-2-2.png" alt="" width="90%" />
+<img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-3-2.png" alt="" width="90%" />
 
-## proportion of critical status / n inspections in 2025 vs 2026
+## Proportion of Inspections with Critical Violation (2025 vs 2026)
 
 ``` r
-Inspection_df |> 
-  mutate(year = lubridate::year(inspection_date)) |> 
+inspection_df |> 
+  mutate(year = lubridate::floor_date(inspection_date, unit = "year")) |> 
   group_by(borough, year) |> 
   summarize(
     n_inspections = n(),
-    n_critical = sum(has_critical),
+    n_critical = sum(),
     proportion_critical = n_critical / n_inspections) |> 
   select(borough, year, proportion_critical) |> 
   pivot_wider(
@@ -115,25 +115,26 @@ Inspection_df |>
     ## ℹ Use `summarise(.by = c(borough, year))` for per-operation grouping
     ##   (`?dplyr::dplyr_by`) instead.
 
-| borough       |  2025 |  2026 |
-|:--------------|------:|------:|
-| Bronx         | 0.277 | 0.285 |
-| Brooklyn      | 0.438 | 0.370 |
-| Manhattan     | 0.381 | 0.373 |
-| Queens        | 0.344 | 0.316 |
-| Staten Island | 0.310 | 0.173 |
+| borough       | 2025-01-01 | 2026-01-01 |
+|:--------------|-----------:|-----------:|
+| Bronx         |          0 |          0 |
+| Brooklyn      |          0 |          0 |
+| Manhattan     |          0 |          0 |
+| Queens        |          0 |          0 |
+| Staten Island |          0 |          0 |
 
 ## severity over time
 
 ``` r
 violations |> 
-  filter(!is.na(severity)) |> 
-  mutate(year = lubridate::year(inspection_date)) |> 
+  drop_na(severity) |> 
+  mutate(year = lubridate::floor_date(inspection_date, unit = "year")) |> 
   group_by(year, severity) |> 
   summarize(n = n()) |> 
   pivot_wider(
     names_from = severity, 
-    values_from = n)
+    values_from = n) |> 
+  knitr::kable()
 ```
 
     ## `summarise()` has regrouped the output.
@@ -143,12 +144,12 @@ violations |>
     ## ℹ Use `summarise(.by = c(year, severity))` for per-operation grouping
     ##   (`?dplyr::dplyr_by`) instead.
 
-    ## # A tibble: 2 × 7
-    ## # Groups:   year [2]
-    ##    year    AV     C    CH    CP     G    NV
-    ##   <dbl> <int> <int> <int> <int> <int> <int>
-    ## 1  2025   184  1691   449   120  3582    14
-    ## 2  2026   137  1227   406   141  3632     3
+| year       |  AV |    C |  CH |  CP |    G |  NV |
+|:-----------|----:|-----:|----:|----:|-----:|----:|
+| 2025-01-01 | 184 | 1691 | 449 | 120 | 3582 |  14 |
+| 2026-01-01 | 137 | 1227 | 406 | 141 | 3632 |   3 |
+
+## severity by month
 
 ``` r
 violations |> 
@@ -158,4 +159,81 @@ violations |>
   geom_bar()
 ```
 
-<img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-4-1.png" alt="" width="90%" />
+<img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-6-1.png" alt="" width="90%" />
+
+## Did the most common critical violations become more or less commmon from 2025 to 2026?
+
+- top 5 critical codes
+- 2025 vs 2026 table
+
+``` r
+critical_df =
+  violations |> 
+  filter(severity %in% c("C", "CH", "CP")) |> 
+  count(violation_code, name = "n_citations") |> 
+  filter(min_rank(desc(n_citations)) < 6)
+
+code_year_df =
+  violations |> 
+  filter(violation_code %in% c("04L", "02G", "06C", "04N", "04A")) |> 
+  mutate(year = lubridate::floor_date(inspection_date, unit = "year")) |> 
+  count(year, violation_code, name = "n_citations")
+
+inspections_year_df = 
+  inspection_df |> 
+  mutate(year = lubridate::floor_date(inspection_date, unit = "year")) |> 
+  count(year, name = "n_inspections")
+
+code_rate_year_df = 
+  left_join(code_year_df, inspections_year_df, by = "year")
+
+code_rate_year_df |> 
+  mutate(proportion_cited = n_citations / n_inspections) |> 
+  select(violation_code, year, proportion_cited) |> 
+  pivot_wider(
+    names_from = year,
+    values_from = proportion_cited) |> 
+  knitr::kable(digits = 3)
+```
+
+| violation_code | 2025-01-01 | 2026-01-01 |
+|:---------------|-----------:|-----------:|
+| 02G            |      0.061 |      0.059 |
+| 04A            |      0.045 |      0.035 |
+| 04L            |      0.147 |      0.106 |
+| 04N            |      0.055 |      0.032 |
+| 06C            |      0.062 |      0.058 |
+
+``` r
+code_month_df = 
+  violations |> 
+  filter(violation_code %in% c("04L", "02G", "06C", "04N", "04A")) |> 
+  mutate(month = lubridate::floor_date(inspection_date, unit = "month")) |> 
+  count(month, violation_code, name = "n_citations")
+
+inspections_month_df = 
+  inspection_df |> 
+  count(month, name = "n_inspections")
+
+code_rate_month_df = 
+  left_join(code_month_df, inspections_month_df, by = "month")
+
+code_rate_month_df |> 
+  mutate(
+    proportion_cited = n_citations / n_inspections,
+    violation_code = fct_recode(
+    violation_code,
+    "Mice (04L)" = "04L",
+    "Cold food too warm (02G)" = "02G",
+    "Food not protected (06C)" = "06C",
+    "Flies or pests (04N)" = "04N",
+    "No food protection certificate (04A)" = "04A")) |> 
+  ggplot(aes(x = month, y = proportion_cited, color = violation_code)) +
+  geom_point() + geom_line() + 
+  labs(
+    title = "Proportion of Inspections by Violation Code",
+    x = "Month", y = "Proportion of Inspections Citing Code", 
+    color = "Violation") 
+```
+
+<img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-8-1.png" alt="" width="90%" />
