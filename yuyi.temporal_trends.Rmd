@@ -9,11 +9,12 @@ output: github_document
 source("clean_data.R")
 cafeteria_data = clean_cafeteria_data()
 violations = cafeteria_data$violations
+inspections = cafeteria_data$inspections
+
 knitr::opts_chunk$set(
   fig.width = 6,
   fig.asp = .6,
-  out.width = "90%"
-)
+  out.width = "90%")
 
 theme_set(theme_minimal() + theme(legend.position = "bottom"))
 
@@ -32,19 +33,19 @@ scale_fill_discrete = scale_fill_viridis_d
 Inspection_df = 
   inspections |> 
   mutate(
-    month = lubridate::floor_data(inspection_date, unit = "month"),
+    month = lubridate::floor_date(inspection_date, unit = "month"),
     school_sector = case_when(
-    site_type = "FSE (Public School Cafeteria)" ~ "Public", 
+    site_type == "FSE (Public School Cafeteria)" ~ "Public", 
     TRUE ~ "Private"))
 ```
 
 ## count inspections per month + proportion of inspections with critical violations
 
 ```{r}
-inspections_df |> 
+Inspection_df |> 
   count(month, name = "n_inspections")
 
-inspections_df |> 
+Inspection_df |> 
   group_by(borough, month) |> 
   summarize(
     n_inspections = n(),
@@ -59,7 +60,7 @@ inspections_df |>
 
 ## proportion of 
 ```{r}
-inspections_df |> 
+Inspection_df |> 
   mutate(year = lubridate::year(inspection_date)) |> 
   group_by(borough, year) |> 
   summarize(
