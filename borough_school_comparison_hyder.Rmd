@@ -56,8 +56,8 @@ public_borough =
   )
 
 public_pct = setNames(
-  public_borough$proportion_critical,
-  public_borough$borough
+  pull(public_borough, proportion_critical),
+  pull(public_borough, borough)
 )
 
 public_borough |>
@@ -123,8 +123,8 @@ private_citywide =
   )
 
 permit_pct = setNames(
-  citywide_type$proportion_critical,
-  citywide_type$cafeteria_type
+  pull(citywide_type,proportion_critical),
+  pull(citywide_type, cafeteria_type)
 )
 
 citywide_type |>
@@ -149,7 +149,7 @@ citywide_type |>
   theme(panel.grid.major.y = element_blank())
 ```
 
-Across the three private permit categories, at least one critical violation was cited in `r fmt_pct(private_citywide$proportion_critical)` of inspections (`r scales::comma(private_citywide$n_critical)` of `r scales::comma(private_citywide$n_inspections)`), compared with `r fmt_pct(public_citywide$proportion_critical)` of public school cafeteria inspections (`r scales::comma(public_citywide$n_critical)` of `r scales::comma(public_citywide$n_inspections)`). Across the private categories, the share ranged from `r fmt_pct(permit_pct[["Private, profit status unspecified"]])` among cafeterias with unspecified profit status to `r fmt_pct(permit_pct[["Private, nonprofit"]])` among nonprofit cafeterias.
+Across the three private permit categories, at least one critical violation was cited in `r fmt_pct(pull(private_citywide,proportion_critical))` of inspections (`r scales::comma(pull(private_citywide,n_critical)` of `r scales::comma(pull(private_citywide,n_inspections))`), compared with `r fmt_pct(pull(public_citywide,proportion_critical))` of public school cafeteria inspections (`r scales::comma(pull(public_citywide,n_critical))` of `r scales::comma(pull(public_citywide,n_inspections))`). Across the private categories, the share ranged from `r fmt_pct(permit_pct[["Private, profit status unspecified"]])` among cafeterias with unspecified profit status to `r fmt_pct(permit_pct[["Private, nonprofit"]])` among nonprofit cafeterias.
 
 ## Public and private school cafeteria inspections within each borough
 
@@ -246,4 +246,4 @@ borough_sector |>
   )
 ```
 
-In all five boroughs, critical violations were cited in a higher share of private than public school cafeteria inspections. The gap ranged from `r sprintf("%.1f", bronx$gap)` percentage points in the Bronx to `r sprintf("%.1f", staten_island$gap)` in Staten Island, with Brooklyn close behind at `r sprintf("%.1f", brooklyn$gap)`. Staten Island had `r scales::comma(staten_island$n_inspections_Private)` private cafeteria inspections, compared with `r scales::comma(brooklyn$n_inspections_Private)` in Brooklyn. Because the analysis counts inspection visits, cafeterias inspected more often contribute more to these percentages.
+In all five boroughs, critical violations were cited in a higher share of private than public school cafeteria inspections. The gap ranged from `r sprintf("%.1f", pull(bronx,gap))` percentage points in the Bronx to `r sprintf("%.1f", pull(staten_island,gap))` in Staten Island, with Brooklyn close behind at `r sprintf("%.1f", pull(brooklyn,gap))`. Staten Island had `r scales::comma(pull(staten_island,n_inspections_Private))` private cafeteria inspections, compared with `r scales::comma(pull(brooklyn,n_inspections_Private))` in Brooklyn. Because the analysis counts inspection visits, cafeterias inspected more often contribute more to these percentages.

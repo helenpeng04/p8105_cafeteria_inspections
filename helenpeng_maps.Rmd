@@ -124,7 +124,7 @@ cafe_inspec |> filter(is.na(lastinspection)) # okay there isn't any??
 
 pal = colorFactor(
   palette = "viridis",
-  domain = cafe_2025_2026$borough
+  domain = pull(cafe_2025_2026,borough
 )
 
 cafe_2025_2026 |>
@@ -212,15 +212,15 @@ borough_summary = cafe_2025_2026 |>
   )
 
 chisq.test(
-  x = borough_summary$n_inspections,
-  p = borough_summary$school_proportion
+  x = pull(borough_summary,n_inspections),
+  p = pull(borough_summary,school_proportion)
 )
 
 borough_summary |> 
   mutate(
     residuals = chisq.test(
-      x = borough_summary$n_inspections,
-      p = borough_summary$school_proportion)$residuals
+      x = n_inspections,
+      p = school_proportion)$residuals
   )
 
 ```
@@ -261,7 +261,7 @@ inspections = cafeteria_data[["inspections"]]
 
 pal = colorFactor(
   palette = "viridis",
-  domain = inspections$borough
+  domain = pull(inspections,borough)
 )
 
 inspections |>
@@ -331,7 +331,7 @@ borough_boundaries =
 
 pal = colorNumeric(
   palette = "viridis",
-  domain = borough_boundaries$critical_rate
+  domain = pull(borough_boundaries,critical_rate)
 )
 
 borough_boundaries |>

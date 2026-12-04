@@ -26,8 +26,8 @@ top10_critical = critical_counts |>
   slice_head(n = 10)
 
 citation_counts = setNames(
-  critical_counts$n_citations,
-  critical_counts$violation_code
+  pull(critical_counts,n_citations),
+  pull(critical_counts,violation_code)
 )
 ```
 
