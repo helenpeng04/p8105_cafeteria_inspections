@@ -17,6 +17,10 @@ inspection_df =
 
 ## Inspections per month
 
+- counts vary from 145 to 522 a month, with fewer inspections in late
+  summer (also because november 2026 count data is not yet complete), so
+  decided to use proportions
+
 ``` r
 inspection_df |> 
   count(month, name = "n_inspections")
@@ -38,6 +42,13 @@ inspection_df |>
     ## # ℹ 13 more rows
 
 ## Proportion of inspections with critical violations by borough and by school type
+
+- shows borough’s monthly share of inspections with at least one
+  critical violation
+- looks like brooklyn has the largest proportion, with manhattan
+  surpassing brooklyn near end of 2026
+- private schools have a larger share of inspections with a critical
+  violation than public schools almost every month
 
 ``` r
 inspection_df |> 
@@ -125,6 +136,9 @@ inspection_df |>
 
 ## severity over time
 
+- table: counts citations by severity level each year
+- bar chart: shows this visually, but split into months instead of year
+
 ``` r
 violations |> 
   drop_na(severity) |> 
@@ -161,10 +175,9 @@ violations |>
 
 <img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-6-1.png" alt="" width="90%" />
 
-## Did the most common critical violations become more or less commmon from 2025 to 2026?
+## Did the most common critical violations become more or less common from 2025 to 2026?
 
-- top 5 critical codes
-- 2025 vs 2026 table
+- top 5 most common critical codes and plotted against month
 
 ``` r
 critical_df =
