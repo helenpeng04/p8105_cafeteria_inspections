@@ -26,22 +26,50 @@ scale_colour_discrete = scale_colour_viridis_d
 scale_fill_discrete = scale_fill_viridis_d
 ```
 
-## R Markdown
+## create month variable and public/private variable
 
-This is an R Markdown document. Markdown is a simple formatting syntax for authoring HTML, PDF, and MS Word documents. For more details on using R Markdown see <http://rmarkdown.rstudio.com>.
-
-When you click the **Knit** button a document will be generated that includes both content as well as the output of any embedded R code chunks within the document. You can embed an R code chunk like this:
-
-```{r cars}
-summary(cars)
+```{r}
+Inspection_df = 
+  inspections |> 
+  mutate(
+    month = lubridate::floor_data(inspection_date, unit = "month"),
+    school_sector = case_when(
+    site_type = "FSE (Public School Cafeteria)" ~ "Public", 
+    TRUE ~ "Private"))
 ```
 
-## Including Plots
+## count inspections per month + proportion of inspections with critical violations
 
-You can also embed plots, for example:
+```{r}
+inspections_df |> 
+  count(month, name = "n_inspections")
 
-```{r pressure, echo=FALSE}
-plot(pressure)
+inspections_df |> 
+  group_by(borough, month) |> 
+  summarize(
+    n_inspections = n(),
+    n_critical = sum(has_critical),
+    proportion_critical = n_critical / n_inspections) |> 
+  ggplot(aes(x = month, y = proportion_critical, color = borough)) +
+  geom_point() + geom_line() + 
+  labs(
+    x = "Month", y = "Proportion of Inspections with Critical Violation", 
+    color = "Borough") 
 ```
 
-Note that the `echo = FALSE` parameter was added to the code chunk to prevent printing of the R code that generated the plot.
+## proportion of 
+```{r}
+inspections_df |> 
+  mutate(year = lubridate::year(inspection_date)) |> 
+  group_by(borough, year) |> 
+  summarize(
+    n_inspections = n(),
+    n_critical = sum(has_critical),
+    proportion_critical = n_critical / n_inspections) |> 
+  select(borough, year, proportion_critical) |> 
+  pivot_wider(
+    names_from = year,
+    values_from = proportion_critical) |> 
+  knitr::kable(digits = 3)
+```
+
