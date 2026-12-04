@@ -90,7 +90,7 @@ inspection_df |>
   group_by(borough, year) |> 
   summarize(
     n_inspections = n(),
-    n_critical = sum(),
+    n_critical = sum(has_critical),
     proportion_critical = n_critical / n_inspections) |> 
   select(borough, year, proportion_critical) |> 
   pivot_wider(

@@ -99,7 +99,7 @@ inspection_df |>
   group_by(borough, year) |> 
   summarize(
     n_inspections = n(),
-    n_critical = sum(),
+    n_critical = sum(has_critical),
     proportion_critical = n_critical / n_inspections) |> 
   select(borough, year, proportion_critical) |> 
   pivot_wider(
@@ -117,11 +117,11 @@ inspection_df |>
 
 | borough       | 2025-01-01 | 2026-01-01 |
 |:--------------|-----------:|-----------:|
-| Bronx         |          0 |          0 |
-| Brooklyn      |          0 |          0 |
-| Manhattan     |          0 |          0 |
-| Queens        |          0 |          0 |
-| Staten Island |          0 |          0 |
+| Bronx         |      0.277 |      0.285 |
+| Brooklyn      |      0.438 |      0.370 |
+| Manhattan     |      0.381 |      0.373 |
+| Queens        |      0.344 |      0.316 |
+| Staten Island |      0.310 |      0.173 |
 
 ## severity over time
 
