@@ -5,6 +5,8 @@ Yuyi Lin
 
 ## create month variable and public/private variable
 
+- check true ~ private
+
 ``` r
 Inspection_df = 
   inspections |> 
@@ -15,7 +17,7 @@ Inspection_df =
     TRUE ~ "Private"))
 ```
 
-## count inspections per month + proportion of inspections with critical violations
+## count inspections per month + proportion of inspections with critical violations by borough and by school type
 
 ``` r
 Inspection_df |> 
@@ -43,11 +45,14 @@ Inspection_df |>
   summarize(
     n_inspections = n(),
     n_critical = sum(has_critical),
-    proportion_critical = n_critical / n_inspections) |> 
+    proportion_critical = n_critical / n_inspections) |>
+  ungroup() |> 
+  mutate(borough = forcats::fct_reorder(borough, proportion_critical)) |> 
   ggplot(aes(x = month, y = proportion_critical, color = borough)) +
   geom_point() + geom_line() + 
   labs(
-    x = "Month", y = "Proportion of Inspections with Critical Violation", 
+    title = "Proportion of Inspections with Critical Violation by Borough",
+    x = "Month", y = "Proportion with Critical Violation", 
     color = "Borough") 
 ```
 
@@ -60,7 +65,33 @@ Inspection_df |>
 
 <img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-2-1.png" alt="" width="90%" />
 
-## proportion of
+``` r
+Inspection_df |> 
+  group_by(school_sector, month) |> 
+  summarize(
+    n_inspections = n(),
+    n_critical = sum(has_critical),
+    proportion_critical = n_critical / n_inspections) |>
+  ungroup() |> 
+  mutate(borough = forcats::fct_reorder(school_sector, proportion_critical)) |>
+  ggplot(aes(x = month, y = proportion_critical, color = school_sector)) +
+  geom_point() + geom_line() + 
+  labs(
+    title = "Proportion of Inspections with Critical Violation by School Sector",
+    x = "Month", y = "Proportion with Critical Violation", 
+    color = "School Sector") 
+```
+
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by school_sector and month.
+    ## ℹ Output is grouped by school_sector.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(school_sector, month))` for per-operation grouping
+    ##   (`?dplyr::dplyr_by`) instead.
+
+<img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-2-2.png" alt="" width="90%" />
+
+## proportion of critical status / n inspections in 2025 vs 2026
 
 ``` r
 Inspection_df |> 
@@ -91,3 +122,40 @@ Inspection_df |>
 | Manhattan     | 0.381 | 0.373 |
 | Queens        | 0.344 | 0.316 |
 | Staten Island | 0.310 | 0.173 |
+
+## severity over time
+
+``` r
+violations |> 
+  filter(!is.na(severity)) |> 
+  mutate(year = lubridate::year(inspection_date)) |> 
+  group_by(year, severity) |> 
+  summarize(n = n()) |> 
+  pivot_wider(
+    names_from = severity, 
+    values_from = n)
+```
+
+    ## `summarise()` has regrouped the output.
+    ## ℹ Summaries were computed grouped by year and severity.
+    ## ℹ Output is grouped by year.
+    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
+    ## ℹ Use `summarise(.by = c(year, severity))` for per-operation grouping
+    ##   (`?dplyr::dplyr_by`) instead.
+
+    ## # A tibble: 2 × 7
+    ## # Groups:   year [2]
+    ##    year    AV     C    CH    CP     G    NV
+    ##   <dbl> <int> <int> <int> <int> <int> <int>
+    ## 1  2025   184  1691   449   120  3582    14
+    ## 2  2026   137  1227   406   141  3632     3
+
+``` r
+violations |> 
+  filter(!is.na(severity)) |> 
+  mutate(month = lubridate::floor_date(inspection_date, unit = "month")) |> 
+  ggplot(aes(x = month, fill = severity)) + 
+  geom_bar()
+```
+
+<img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-4-1.png" alt="" width="90%" />
