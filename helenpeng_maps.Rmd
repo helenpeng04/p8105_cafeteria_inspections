@@ -438,11 +438,17 @@ cafeteria_summary  |>
   )
 ```
 
-# Data Description
+# Data Description and Inspection Frequency Across Boroughs
 ```{r}
-
 violations = cafeteria_data[["violations"]]
 inspections = cafeteria_data[["inspections"]] 
+
+inspections = 
+  inspections |> 
+  mutate(
+    school_type = case_when(
+      site_type == "FSE (Public School Cafeteria)" ~ "Public", 
+      TRUE ~ "Private"))
 
 cafeteria_summary |>
   count(borough, name = "n_cafeterias")
@@ -457,5 +463,81 @@ violations |>
 
 inspections |>
   summarize(total_inspections = n())
+```
+
+```{r}
+inspections |>
+  summarize(
+    n_schools = n_distinct(cafeteria_id),
+    n_inspections = n(),
+    avg_inspections_per_school = n_inspections / n_schools
+  )
+
+inspections |>
+  group_by(borough) |>
+  summarize(
+    n_schools = n_distinct(cafeteria_id),
+    n_inspections = n(),
+    avg_inspections_per_school = n_inspections / n_schools
+  )
+
+inspection_frequency =
+  inspections |>
+  group_by(cafeteria_id, borough) |>
+  summarize(
+    n_inspections = n()
+  )
+
+ggplot(inspection_frequency,
+       aes(x = borough, y = n_inspections)) +
+  geom_boxplot() +
+  labs(
+    x = "Borough",
+    y = "Number of inspections per cafeteria"
+  )
+
+kruskal.test(
+  n_inspections ~ borough,
+  data = inspection_frequency
+)
+
+pairwise.wilcox.test(
+  x = pull(inspection_frequency, n_inspections),
+  g = pull(inspection_frequency, borough),
+  p.adjust.method = "bonferroni"
+)
+```
+
+Inspection frequency differs statistically across some boroughs. However, the differences are small in magnitude. Average inspection frequency is relatively consistent across NYC boroughs.
+
+```{r}
+inspection_frequency_school =
+  inspections |>
+  group_by(cafeteria_id, school_type) |>
+  summarize(
+    n_inspections = n()
+  )
+
+
+ggplot(inspection_frequency_school,
+       aes(x = school_type, y = n_inspections)) +
+  geom_boxplot() +
+  labs(
+    x = "School Type",
+    y = "Number of inspections per cafeteria"
+  )
+
+wilcox.test(
+  n_inspections ~ school_type,
+  data = inspection_frequency_school
+)
+
+inspections |>
+  group_by(school_type) |>
+  summarize(
+    n_schools = n_distinct(cafeteria_id),
+    n_inspections = n(),
+    avg_inspections_per_school = n_inspections / n_schools
+  )
 ```
 
