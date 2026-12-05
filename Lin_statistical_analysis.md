@@ -1,8 +1,6 @@
-Lin_most_common_types
+Lin_statistical_analysis
 ================
 2026-12-02
-
-## Most frequently cited critical violations
 
 I counted citations by violation code and ranked the ten most frequently
 cited codes. Because a single inspection can result in multiple
@@ -11,7 +9,7 @@ provides the recorded description for each code.
 
 ## Top 10 Critical Violation Codes
 
-![](Lin_most_common_types_files/figure-gfm/unnamed-chunk-1-1.png)<!-- -->
+![](Lin_statistical_analysis_files/figure-gfm/unnamed-chunk-1-1.png)<!-- -->
 
 ## Descriptions cited critical violation codes
 
@@ -41,3 +39,28 @@ improper holding temperatures appeared repeatedly among the most
 frequently cited critical violations. Since a cafeteria can be inspected
 and cited more than once, the counts describe how often violations were
 recorded during the study period.
+
+ANOVA Test: does the mean number of violations per inspection, averaged
+first within each cafeteria, differ across the five boroughs?
+
+| Borough       | Cafeterias | Mean violations |   SD |
+|:--------------|-----------:|----------------:|-----:|
+| Bronx         |        449 |            1.12 | 0.88 |
+| Brooklyn      |        786 |            1.73 | 1.28 |
+| Manhattan     |        399 |            1.51 | 0.91 |
+| Queens        |        504 |            1.41 | 1.18 |
+| Staten Island |        136 |            1.13 | 0.99 |
+
+Welch ANOVA for mean violation counts across NYC boroughs
+
+| Test                | F statistic | Numerator df | Denominator df | p-value |
+|:--------------------|:------------|-------------:|:---------------|:--------|
+| Welch one-way ANOVA | 28.83       |            4 | 718.07         | \<0.001 |
+
+The highest observed mean was in **Brooklyn** (1.73 violations per
+inspection), and the lowest was in **Bronx** (1.12 violations per
+inspection). Welch’s ANOVA yielded an F statistic of 28.83, with 4 and
+718.07 degrees of freedom (*p* \< 0.001). The test provided evidence
+that mean violation counts differed across boroughs. Because this
+comparison pooled public and private cafeterias, differences in the mix
+of permit types may partly explain the observed borough differences.

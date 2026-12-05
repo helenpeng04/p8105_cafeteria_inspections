@@ -7,6 +7,8 @@ output: github_document
 
 ```{r setup, include=FALSE}
 knitr::opts_chunk$set(echo = FALSE, message = FALSE)
+library(tidyverse)
+
 source("clean_data.R")
 cafeteria_data = clean_cafeteria_data()
 violations = cafeteria_data$violations
@@ -17,13 +19,13 @@ fmt_pct = scales::label_percent(accuracy = 0.1)
 comparison_data =
   inspections |>
   mutate(
-    school_sector = if_else(
-      site_type == "FSE (Public School Cafeteria)",
-      "Public",
-      "Private"
+    school_sector = case_when(
+      site_type == "FSE (Public School Cafeteria)" ~ "Public",
+      str_starts(site_type, fixed("FSE (Private School Cafeteria")) ~ "Private"
     ),
     school_sector = factor(school_sector, levels = c("Public", "Private"))
-  )
+  ) |>
+  filter(!is.na(school_sector))
 
 bar_blue = "#28658A"
 bar_gray = "#DDE4EA"
@@ -41,48 +43,6 @@ We analyzed `r scales::comma(nrow(inspections))` NYC school cafeteria inspection
 
 The citywide chart shows each cafeteria permit category separately. For the public–private comparison within each borough, we combined the three private permit categories into one group.
 
-## Public school cafeteria inspections by borough
-
-```{r public-by-borough, fig.width=8, fig.height=4}
-public_borough =
-  comparison_data |>
-  filter(school_sector == "Public") |>
-  group_by(borough) |>
-  summarize(
-    n_inspections = n(),
-    n_critical = sum(has_critical),
-    proportion_critical = n_critical / n_inspections,
-    .groups = "drop"
-  )
-
-public_pct = setNames(
-  pull(public_borough, proportion_critical),
-  pull(public_borough, borough)
-)
-
-public_borough |>
-  mutate(
-    borough = fct_reorder(borough, proportion_critical),
-    bar_label = sprintf(
-      "%.1f%% (%s/%s)",
-      100 * proportion_critical,
-      scales::comma(n_critical),
-      scales::comma(n_inspections)
-    )
-  ) |>
-  ggplot(aes(x = proportion_critical, y = borough)) +
-  geom_col(fill = bar_blue, width = 0.62) +
-  geom_text(aes(label = bar_label), hjust = -0.1, size = 3.5) +
-  scale_x_continuous(
-    labels = scales::label_percent(),
-    expand = expansion(mult = c(0, 0.32))
-  ) +
-  labs(x = "Inspections with at least one critical violation", y = NULL) +
-  chart_theme +
-  theme(panel.grid.major.y = element_blank())
-```
-
-Among public school cafeterias, Manhattan had the highest share of inspections with a critical violation (`r fmt_pct(public_pct[["Manhattan"]])`), and Staten Island had the lowest (`r fmt_pct(public_pct[["Staten Island"]])`). Brooklyn (`r fmt_pct(public_pct[["Brooklyn"]])`) and Queens (`r fmt_pct(public_pct[["Queens"]])`) were nearly identical.
 
 ## Critical violations by cafeteria permit type
 
@@ -149,7 +109,83 @@ citywide_type |>
   theme(panel.grid.major.y = element_blank())
 ```
 
-Across the three private permit categories, at least one critical violation was cited in `r fmt_pct(pull(private_citywide,proportion_critical))` of inspections (`r scales::comma(pull(private_citywide,n_critical)` of `r scales::comma(pull(private_citywide,n_inspections))`), compared with `r fmt_pct(pull(public_citywide,proportion_critical))` of public school cafeteria inspections (`r scales::comma(pull(public_citywide,n_critical))` of `r scales::comma(pull(public_citywide,n_inspections))`). Across the private categories, the share ranged from `r fmt_pct(permit_pct[["Private, profit status unspecified"]])` among cafeterias with unspecified profit status to `r fmt_pct(permit_pct[["Private, nonprofit"]])` among nonprofit cafeterias.
+Across the three private permit categories, at least one critical violation was cited in `r fmt_pct(pull(private_citywide,proportion_critical))` of inspections (`r scales::comma(pull(private_citywide,n_critical))` of `r scales::comma(pull(private_citywide,n_inspections))`), compared with `r fmt_pct(pull(public_citywide,proportion_critical))` of public school cafeteria inspections (`r scales::comma(pull(public_citywide,n_critical))` of `r scales::comma(pull(public_citywide,n_inspections))`). Across the private categories, the share ranged from `r fmt_pct(permit_pct[["Private, profit status unspecified"]])` among cafeterias with unspecified profit status to `r fmt_pct(permit_pct[["Private, nonprofit"]])` among nonprofit cafeterias.
+
+
+## How many critical violations were cited per inspection?
+
+```{r critical-count-by-sector, fig.width=7, fig.height=4.5}
+critical_counts =
+  violations |>
+  filter(is_critical, !is.na(violation_code)) |>
+  distinct(cafeteria_id, inspection_date, violation_code) |>
+  count(cafeteria_id, inspection_date, name = "n_critical_codes")
+
+critical_burden =
+  comparison_data |>
+  left_join(critical_counts, by = c("cafeteria_id", "inspection_date")) |>
+  mutate(
+    n_critical_codes = replace_na(n_critical_codes, 0L),
+    critical_group = if_else(
+      n_critical_codes >= 3,
+      "3+",
+      as.character(n_critical_codes)
+    ),
+    critical_group = factor(critical_group, levels = c("0", "1", "2", "3+"))
+  ) |>
+  count(school_sector, critical_group, name = "n_inspections") |>
+  group_by(school_sector) |>
+  mutate(
+    total = sum(n_inspections),
+    proportion = n_inspections / total,
+    sector_label = paste0(school_sector, "\n(n = ", scales::comma(total), ")"),
+    segment_label = if_else(proportion >= 0.05, fmt_pct(proportion), "")
+  ) |>
+  ungroup()
+
+multiple_critical =
+  critical_burden |>
+  group_by(school_sector) |>
+  summarize(
+    proportion = sum(proportion[critical_group %in% c("2", "3+")]),
+    .groups = "drop"
+  )
+
+multiple_pct = setNames(
+  multiple_critical$proportion,
+  multiple_critical$school_sector
+)
+
+critical_burden |>
+  ggplot(aes(x = fct_inorder(sector_label), y = proportion, fill = critical_group)) +
+  geom_col(position = position_stack(reverse = TRUE), width = 0.6) +
+  geom_text(
+    aes(
+      label = segment_label,
+      color = if_else(critical_group %in% c("2", "3+"), "white", "#203341")
+    ),
+    position = position_stack(vjust = 0.5, reverse = TRUE),
+    size = 3.5
+  ) +
+  scale_color_identity() +
+  scale_fill_manual(values = c(
+    "0" = bar_gray,
+    "1" = "#A9C7D9",
+    "2" = bar_blue,
+    "3+" = "#173B54"
+  )) +
+  scale_y_continuous(labels = scales::label_percent()) +
+  labs(
+    x = NULL,
+    y = "Percentage of inspections",
+    fill = "Critical violations",
+    caption = "Segments below 5% are shown without percentage labels."
+  ) +
+  chart_theme +
+  theme(panel.grid.major.x = element_blank(), legend.position = "bottom")
+```
+
+Inspectors cited two or more critical violations in `r fmt_pct(multiple_pct[["Public"]])` of public cafeteria inspections and `r fmt_pct(multiple_pct[["Private"]])` of private cafeteria inspections. Inspections with zero critical violations may still have had noncritical citations.
 
 ## Public and private school cafeteria inspections within each borough
 
@@ -247,3 +283,99 @@ borough_sector |>
 ```
 
 In all five boroughs, critical violations were cited in a higher share of private than public school cafeteria inspections. The gap ranged from `r sprintf("%.1f", pull(bronx,gap))` percentage points in the Bronx to `r sprintf("%.1f", pull(staten_island,gap))` in Staten Island, with Brooklyn close behind at `r sprintf("%.1f", pull(brooklyn,gap))`. Staten Island had `r scales::comma(pull(staten_island,n_inspections_Private))` private cafeteria inspections, compared with `r scales::comma(pull(brooklyn,n_inspections_Private))` in Brooklyn. Because the analysis counts inspection visits, cafeterias inspected more often contribute more to these percentages.
+
+
+## Public–private comparison after adjustment
+
+```{r public-private-regression, fig.width=8, fig.height=3.2}
+analysis =
+  comparison_data |>
+  mutate(
+    borough = factor(borough),
+    year = factor(lubridate::year(inspection_date))
+  ) |>
+  filter(
+    !is.na(cafeteria_id),
+    !is.na(borough),
+    !is.na(year),
+    !is.na(has_critical)
+  )
+
+logistic_models = list(
+  "Unadjusted" =
+    glm(has_critical ~ school_sector, data = analysis, family = binomial()),
+  "Adjusted for borough" =
+    glm(has_critical ~ school_sector + borough,
+        data = analysis, family = binomial()),
+  "Adjusted for borough and year" =
+    glm(has_critical ~ school_sector + borough + year,
+        data = analysis, family = binomial())
+)
+
+logistic_comparison =
+  logistic_models |>
+  map(\(model) broom::tidy(model, conf.int = TRUE, exponentiate = TRUE)) |>
+  bind_rows(.id = "model") |>
+  filter(term == "school_sectorPrivate")
+
+adjusted =
+  logistic_comparison |>
+  filter(model == "Adjusted for borough and year")
+
+logistic_comparison |>
+  mutate(model = fct_rev(fct_inorder(model))) |>
+  ggplot(aes(x = estimate, y = model)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "gray50") +
+  geom_errorbar(
+    aes(xmin = conf.low, xmax = conf.high),
+    orientation = "y",
+    width = 0.15,
+    color = bar_blue
+  ) +
+  geom_point(color = bar_blue, size = 3) +
+  labs(x = "Odds ratio for private vs. public cafeterias (95% CI)", y = NULL) +
+  chart_theme +
+  theme(panel.grid.major.y = element_blank())
+```
+
+After adjusting for borough and inspection year, the odds ratio for at least one critical violation in private versus public cafeteria inspections was `r sprintf("%.2f", adjusted$estimate)` (95% CI `r sprintf("%.2f to %.2f", adjusted$conf.low, adjusted$conf.high)`). The confidence intervals do not account for repeated inspections at the same cafeteria.
+
+```{r}
+logistic_multiple =
+  analysis |>
+  left_join(critical_counts, by = c("cafeteria_id", "inspection_date")) |>
+  mutate(has_multiple_critical = coalesce(n_critical_codes, 0L) >= 2L) |>
+  glm(
+    has_multiple_critical ~ school_sector + borough + year,
+    data = _,
+    family = binomial()
+  )
+
+adjusted_outcomes =
+  bind_rows(
+    adjusted |>
+      mutate(outcome = "At least one critical violation"),
+    broom::tidy(logistic_multiple, conf.int = TRUE, exponentiate = TRUE) |>
+      filter(term == "school_sectorPrivate") |>
+      mutate(outcome = "Two or more critical violations")
+  ) |>
+  mutate(outcome = fct_rev(fct_inorder(outcome)))
+
+adjusted_outcomes |>
+  ggplot(aes(x = estimate, y = outcome)) +
+  geom_vline(xintercept = 1, linetype = "dashed", color = "gray50") +
+  geom_errorbar(
+    aes(xmin = conf.low, xmax = conf.high),
+    orientation = "y",
+    width = 0.15,
+    color = bar_blue
+  ) +
+  geom_point(color = bar_blue, size = 3) +
+  labs(
+    x = "Adjusted odds ratio for private vs. public cafeterias (95% CI)",
+    y = NULL
+  ) +
+  chart_theme
+```
+
+After adjustment for borough and year, private cafeteria inspections had about 2.7 times the odds of citing at least one critical violation and nearly four times the odds of citing two or more (OR 3.96, 95% CI 3.41-4.60). Both comparisons included all inspections, including those with zero critical violations. Confidence intervals do not account for repeat inspections at the same cafeteria.
