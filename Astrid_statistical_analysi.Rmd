@@ -53,6 +53,50 @@ analysis |>
   knitr::kable()
 ```
 
+Basic descriptives:
+```{r}
+analysis |>
+  group_by(school_sector) |>
+  summarize(
+    n_cafeterias = n_distinct(cafeteria_id),
+    n_inspections = n(),
+    total_violations = sum(n_violations),
+    mean_violations = mean(n_violations),
+    n_zero = sum(n_violations == 0),
+    pct_zero = mean(n_violations == 0) * 100,
+    n_critical = sum(has_critical),
+    pct_critical = mean(has_critical) * 100,
+    mean_inspections = n_inspections / n_cafeterias
+  ) |>
+  knitr::kable(digits = 2)
+```
+We reviewed 7,900 food safety inspections across 2,274 school cafeterias in NYC, with a total of 11,586 violations recorded. Interestingly, public school cafeterias were inspected more frequently than private school cafeterias (3.69 vs. 3.07 inspections per cafeteria),but private school cafeterias had almost twice as many violations per inspection (2.10 vs. 1.18), and critical violations were identified in 51.64% of private school inspections compared to 27.48% of public school inspections.
+
+Frequency check:
+```{r}
+inspection_frequency =
+  analysis |>
+  group_by(cafeteria_id, school_sector, borough) |>
+  summarize(
+    n_inspections = n(),
+    total_violations = sum(n_violations),
+    mean_violations = mean(n_violations),
+    pct_critical = mean(has_critical) * 100
+  ) |>
+  ungroup()
+
+inspection_frequency |>
+  group_by(school_sector, n_inspections) |>
+  summarize(
+    n_cafeterias = n(),
+    mean_violations = mean(mean_violations),
+    mean_pct_critical = mean(pct_critical)
+  ) |>
+  ungroup() |>
+  knitr::kable(digits = 2)
+```
+We initially wondered whether this difference could be explained by how frequently cafeterias were inspected. However, even when comparing cafeterias that received the same number of inspections, private school cafeterias consistently had more violations and higher percentages of inspections with critical violations.
+
 Analyzed question: Distribution of food safety violation counts across individual cafeteria inspections.
 Histogram: Visualize the distribution of violation counts per inspection. Examine overall shape, skewness, and frequency of zero violations.
 ```{r}
@@ -87,6 +131,7 @@ analysis |>
   ) +
   theme_minimal()
 ```
+Most cafeteria inspections identified zero to two food safety violations, and approximately one-third of all inspections found no violations at all. But a small number of inspections identified multiple food safety problems, with up to 13 violations recorded during a single inspection.
 
 Analyzed question: Association between school sector and critical violations before and after adjusting for borough and year.
 Logistic regression models
@@ -151,6 +196,42 @@ logistic_comparison |>
   ) +
   theme_minimal()
 ```
+We found that private school cafeterias had 2.82 times the odds of having at least one critical violation compared to public school cafeterias. After adjusting for borough, the OR decreased slightly to 2.73, while further adjusting for year had almost no impact on the result. The association remained statistically significant (p < 0.001), suggesting that differences in borough and inspection year do not substantially explain the higher odds of critical violations in private school cafeterias.
+
+```{r}
+analysis_frequency =
+  analysis |>
+  group_by(cafeteria_id) |>
+  mutate(n_inspections = n()) |>
+  ungroup()
+
+logistic_3_inspections =
+  analysis_frequency |>
+  filter(n_inspections == 3) |>
+  glm(
+    has_critical ~ school_sector + borough + year,
+    data = _,
+    family = binomial())
+
+logistic_3_inspections |>
+  broom::tidy() |>
+  mutate(OR = exp(estimate)) |>
+  knitr::kable(digits = 4)
+
+logistic_4_inspections =
+  analysis_frequency |>
+  filter(n_inspections == 4) |>
+  glm(
+    has_critical ~ school_sector + borough + year,
+    data = _,
+    family = binomial())
+
+logistic_4_inspections |>
+  broom::tidy() |>
+  mutate(OR = exp(estimate)) |>
+  knitr::kable(digits = 4)
+```
+Since we previously found that public and private school cafeterias were inspected at different frequencies, we wanted to examine whether inspection frequency could partially explain this difference. We therefore conducted separate logistic regression analyses for cafeterias that received exactly three or four inspections, adjusting for borough and year within each group. Even when comparing cafeterias with the same number of inspections, private school cafeterias still had significantly higher odds of critical violations (OR = 3.02 for three inspections and OR = 2.66 for four inspections).
 
 Analyzed question: Co-occurrence Analysis of Critical Violations.
 I was really interested in like "if a cafeteria has a mouse problem, would it also be more likely to have cockroaches? Or no effect?", so I did this co-occurrence overlapping analysis.
@@ -296,3 +377,4 @@ violation_comparison |>
 
 # Visualization of this plot is not that great either...Might be a little too much information presented at once. No idea on how to improve it :(
 ```
+We found that private school cafeterias had higher percentages of inspections with most types of critical violations across all five boroughs, particularly those related to food temperature, contamination protection, and food contact surface sanitation. And there are some interesting exceptions, like mouse-related violations were more common in public school cafeterias in the Bronx, while cockroach-related violations were more common in public school cafeterias in Queens. We also observed some borough-specific patterns, such as relatively frequent wiping cloth storage violations in private schools on Staten Island and missing food safety certificates in private schools in Queens.
