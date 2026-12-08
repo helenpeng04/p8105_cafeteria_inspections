@@ -65,7 +65,61 @@ Inspectors recorded 11,586 citations across all severity levels. The median was 
 
 ### Common critical violations and co-occurrence
 
-Evidence of mice was the most frequently cited critical violation (1,006 citations), followed by cold food held above the required temperature and inadequate protection from contamination (476 citations each). We also examined which critical violations were cited together during the same visit. Among the most common pairs, evidence of mice appeared with flies or other nuisance pests in 111 inspections, inadequate protection from contamination in 104, and improper cold holding temperatures in 98. These counts describe how often the citations appeared together. Public and private cafeteria inspections Inspectors cited at least one critical violation in 51.6% of private cafeteria inspections and 27.5% of public cafeteria inspections. The percentage varied across private permit categories. It was 56.7% for nonprofit cafeterias, 54.5% for for-profit cafeterias, and 25.9% for cafeterias in the private category without a profit designation.
+We ranked the ten most frequently cited critical violation codes across public and private school cafeterias. A single inspection could contribute multiple citations.
+
+```{r top10-critical, fig.width=8, fig.height=5}
+critical_violations =
+  violations |>
+  filter(is_critical, !is.na(violation_code))
+
+critical_counts =
+  critical_violations |>
+  count(violation_code, name = "n_citations") |>
+  arrange(desc(n_citations), violation_code)
+
+top10_critical =
+  critical_counts |>
+  slice_head(n = 10)
+
+citation_counts = setNames(
+  pull(critical_counts, n_citations),
+  pull(critical_counts, violation_code)
+)
+
+top10_critical |>
+  mutate(violation_code = fct_rev(fct_inorder(violation_code))) |>
+  ggplot(aes(x = n_citations, y = violation_code)) +
+  geom_col(fill = "#28658A", width = 0.75) +
+  scale_x_continuous(labels = scales::label_comma()) +
+  labs(
+    x = "Number of critical citations",
+    y = "Violation code"
+  ) +
+  theme_minimal() +
+  theme(panel.grid.major.y = element_blank())
+```
+
+```{r top10-descriptions}
+violation_labels =
+  critical_violations |>
+  semi_join(top10_critical, by = "violation_code") |>
+  filter(!is.na(violation_description)) |>
+  count(violation_code, violation_description, name = "n_description") |>
+  arrange(violation_code, desc(n_description), violation_description) |>
+  distinct(violation_code, .keep_all = TRUE) |>
+  select(violation_code, violation_description)
+
+top10_critical |>
+  left_join(violation_labels, by = "violation_code") |>
+  select(violation_code, violation_description) |>
+  knitr::kable(
+    col.names = c("Violation code", "Recorded description"),
+    caption = "Descriptions of the ten most frequently cited critical violation codes."
+  )
+```
+Evidence of mice or the presence of live mice (04L) was the most frequently recorded critical violation, with `r scales::comma(citation_counts[["04L"]])` citations. It was cited more than twice as often as either cold food held above required temperatures (02G, `r scales::comma(citation_counts[["02G"]])` citations) or inadequate protection of food, supplies, or equipment from contamination (06C, `r scales::comma(citation_counts[["06C"]])` citations). Other frequently cited codes involved flies, cockroaches, and hot food held below the required temperature. Pest activity and improper food holding temperatures were recurring findings in the inspection records.
+
+We also examined which critical violations were cited together during the same visit. Among the most common pairs, evidence of mice appeared with flies or other nuisance pests in 111 inspections, inadequate protection from contamination in 104, and improper cold holding temperatures in 98. These counts describe how often the citations appeared together. Public and private cafeteria inspections Inspectors cited at least one critical violation in 51.6% of private cafeteria inspections and 27.5% of public cafeteria inspections. The percentage varied across private permit categories. It was 56.7% for nonprofit cafeterias, 54.5% for for-profit cafeterias, and 25.9% for cafeterias in the private category without a profit designation.
 
 The percentage was higher in private cafeteria inspections in all five boroughs. The gap ranged from 15.3 percentage points in the Bronx to 30.5 in Staten Island. Brooklyn had a similarly large gap of 30.0 percentage points. Staten Island’s estimate was based on 86 private inspections, compared with 1,073 in Brooklyn.
 
