@@ -124,7 +124,7 @@ cafe_inspec |> filter(is.na(lastinspection)) # okay there isn't any??
 
 pal = colorFactor(
   palette = "viridis",
-  domain = cafe_2025_2026$borough
+  domain = pull(cafe_2025_2026,borough)
 )
 
 cafe_2025_2026 |>
@@ -212,15 +212,15 @@ borough_summary = cafe_2025_2026 |>
   )
 
 chisq.test(
-  x = borough_summary$n_inspections,
-  p = borough_summary$school_proportion
+  x = pull(borough_summary,n_inspections),
+  p = pull(borough_summary,school_proportion)
 )
 
 borough_summary |> 
   mutate(
     residuals = chisq.test(
-      x = borough_summary$n_inspections,
-      p = borough_summary$school_proportion)$residuals
+      x = n_inspections,
+      p = school_proportion)$residuals
   )
 
 ```
@@ -261,7 +261,7 @@ inspections = cafeteria_data[["inspections"]]
 
 pal = colorFactor(
   palette = "viridis",
-  domain = inspections$borough
+  domain = pull(inspections,borough)
 )
 
 inspections |>
@@ -331,7 +331,7 @@ borough_boundaries =
 
 pal = colorNumeric(
   palette = "viridis",
-  domain = borough_boundaries$critical_rate
+  domain = pull(borough_boundaries,critical_rate)
 )
 
 borough_boundaries |>
@@ -367,3 +367,177 @@ borough_boundaries |>
     )
   )
 ```
+
+## After 12/4 Discussion with the Group
+
+Gradient color for violation #s for each school (count of violations) - distinct(cafeteria_id), leaflet 
+```{r}
+library(leaflet)
+source("clean_data.R")
+cafeteria_data = clean_cafeteria_data()
+
+violations = cafeteria_data[["violations"]]
+inspections = cafeteria_data[["inspections"]] |> 
+  mutate(
+    school_type = case_when(
+      site_type == "FSE (Public School Cafeteria)" ~ "Public", 
+      TRUE ~ "Private")) |> 
+  select(-site_type)
+
+cafeteria_summary =
+  inspections |>
+  group_by(cafeteria_id) |>
+  summarize(
+    borough = first(borough),
+    latitude = first(latitude),
+    longitude = first(longitude),
+    school_type = first(school_type),
+    n_violations = sum(n_violations, na.rm = TRUE),
+    n_inspections = n_distinct(inspection_date),
+    last_inspection = max(inspection_date, na.rm = TRUE)
+  ) |>
+  distinct(cafeteria_id, .keep_all = TRUE) 
+
+pal = colorNumeric(
+  palette = "viridis",
+  domain = pull(cafeteria_summary, n_violations)
+)
+
+# Maybe try the percentage; n_violation/n_inspections?? Actually no because one inspection can produce mulitple violations
+
+cafeteria_summary  |>
+  filter(
+    !is.na(latitude),
+    !is.na(longitude),
+    latitude != 0,
+    longitude != 0
+  ) |>
+  leaflet() |> 
+  addTiles() |> 
+  addCircleMarkers(
+    lng = ~longitude,
+    lat = ~latitude,
+    color = ~pal(n_violations),
+    radius = 2,
+    stroke = FALSE,
+    fillOpacity = 0.8,
+    popup = ~paste0(
+      "Cafeteria ID: ", cafeteria_id,
+      "<br>Borough: ", borough,
+      "<br>School Type: ", school_type,
+      "<br>Number of Violations: ", n_violations,
+      "<br>Number of Inspections: ", n_inspections,
+      "<br>Last Inspection Date: ", as.character(last_inspection)
+      )
+  ) |>
+  addLegend(
+    pal = pal,
+    values = ~n_violations,
+    title = "Number of Violations",
+    position = "bottomright"
+  )
+```
+
+# Data Description and Inspection Frequency Across Boroughs
+```{r}
+violations = cafeteria_data[["violations"]]
+inspections = cafeteria_data[["inspections"]] 
+
+inspections = 
+  inspections |> 
+  mutate(
+    school_type = case_when(
+      site_type == "FSE (Public School Cafeteria)" ~ "Public", 
+      TRUE ~ "Private"))
+
+cafeteria_summary |>
+  count(borough, name = "n_cafeterias")
+
+inspections |>
+  group_by(school_type) |>
+  summarize(
+    n_cafeterias = n_distinct(cafeteria_id))
+
+violations |>
+  summarize(total_violations = sum(!is.na(violation_code)))
+
+inspections |>
+  summarize(total_inspections = n())
+```
+
+```{r}
+inspections |>
+  summarize(
+    n_schools = n_distinct(cafeteria_id),
+    n_inspections = n(),
+    avg_inspections_per_school = n_inspections / n_schools
+  )
+
+inspections |>
+  group_by(borough) |>
+  summarize(
+    n_schools = n_distinct(cafeteria_id),
+    n_inspections = n(),
+    avg_inspections_per_school = n_inspections / n_schools
+  )
+
+inspection_frequency =
+  inspections |>
+  group_by(cafeteria_id, borough) |>
+  summarize(
+    n_inspections = n()
+  )
+
+ggplot(inspection_frequency,
+       aes(x = borough, y = n_inspections)) +
+  geom_boxplot() +
+  labs(
+    x = "Borough",
+    y = "Number of inspections per cafeteria"
+  )
+
+kruskal.test(
+  n_inspections ~ borough,
+  data = inspection_frequency
+)
+
+pairwise.wilcox.test(
+  x = pull(inspection_frequency, n_inspections),
+  g = pull(inspection_frequency, borough),
+  p.adjust.method = "bonferroni"
+)
+```
+
+Inspection frequency differs statistically across some boroughs. However, the differences are small in magnitude. Average inspection frequency is relatively consistent across NYC boroughs.
+
+```{r}
+inspection_frequency_school =
+  inspections |>
+  group_by(cafeteria_id, school_type) |>
+  summarize(
+    n_inspections = n()
+  )
+
+
+ggplot(inspection_frequency_school,
+       aes(x = school_type, y = n_inspections)) +
+  geom_boxplot() +
+  labs(
+    x = "School Type",
+    y = "Number of inspections per cafeteria"
+  )
+
+wilcox.test(
+  n_inspections ~ school_type,
+  data = inspection_frequency_school
+)
+
+inspections |>
+  group_by(school_type) |>
+  summarize(
+    n_schools = n_distinct(cafeteria_id),
+    n_inspections = n(),
+    avg_inspections_per_school = n_inspections / n_schools
+  )
+```
+

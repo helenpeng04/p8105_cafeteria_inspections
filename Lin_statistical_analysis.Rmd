@@ -1,5 +1,5 @@
 ---
-title: "Lin_most_common_types"
+title: "Lin_statistical_analysis"
 date: "2026-12-02"
 output: github_document
 ---
@@ -8,8 +8,6 @@ source("clean_data.R")
 cafeteria_data = clean_cafeteria_data()
 violations = cafeteria_data$violations
 ```
-
-## Most frequently cited critical violations
 
 I counted citations by violation code and ranked the ten most frequently cited codes. Because a single inspection can result in multiple citations, the figure shows citation counts. The accompanying table provides the recorded description for each code.
 
@@ -26,8 +24,8 @@ top10_critical = critical_counts |>
   slice_head(n = 10)
 
 citation_counts = setNames(
-  critical_counts$n_citations,
-  critical_counts$violation_code
+  pull(critical_counts,n_citations),
+  pull(critical_counts,violation_code)
 )
 ```
 
@@ -69,3 +67,84 @@ Evidence of mice or the presence of live mice (04L) was the most frequently cite
 
 Other frequently cited violations involved flies or other nuisance pests (04N), live cockroaches (04M), and hot food held below the required temperature (02B). Together, these findings show that pest activity and improper holding temperatures appeared repeatedly among the most frequently cited critical violations. Since a cafeteria can be inspected and cited more than once, the counts describe how often violations were recorded during the study period.
 
+
+ANOVA Test: does the mean number of violations per inspection, averaged first within each cafeteria, differ across the five boroughs?
+```{r echo=FALSE}
+inspections = cafeteria_data$inspections
+cafeteria_means = inspections |>
+  group_by(borough, cafeteria_id) |>
+  summarize(
+    mean_violations = mean(n_violations),
+    .groups = "drop"
+  )
+
+borough_summary = cafeteria_means |>
+  group_by(borough) |>
+  summarize(
+    n_cafeterias = n(),
+    borough_mean = mean(mean_violations),
+    sd_violations = sd(mean_violations),
+    .groups = "drop"
+  )
+
+knitr::kable(
+  borough_summary,
+  digits = 2,
+  col.names = c("Borough", "Cafeterias", "Mean violations", "SD")
+)
+
+borough_test = oneway.test(
+  mean_violations ~ borough,
+  data = cafeteria_means,
+  var.equal = FALSE
+)
+```
+
+```{r borough-welch-results, echo=FALSE}
+f_stat = unname(borough_test[["statistic"]])
+test_df = borough_test[["parameter"]]
+df_num = test_df[["num df"]]
+df_den = test_df[["denom df"]]
+p_value = borough_test[["p.value"]]
+
+p_label = if (p_value < 0.001) {
+  "< 0.001"
+} else {
+  paste("=", format.pval(p_value, digits = 3))
+}
+
+test_results = tibble::tibble(
+  Test = "Welch one-way ANOVA",
+  `F statistic` = sprintf("%.2f", f_stat),
+  `Numerator df` = df_num,
+  `Denominator df` = sprintf("%.2f", df_den),
+  `p-value` = format.pval(p_value, digits = 3, eps = 0.001)
+)
+
+knitr::kable(
+  test_results,
+  caption = "Welch ANOVA for mean violation counts across NYC boroughs"
+)
+
+highest_borough = borough_summary |>
+  slice_max(borough_mean, n = 1, with_ties = FALSE)
+
+lowest_borough = borough_summary |>
+  slice_min(borough_mean, n = 1, with_ties = FALSE)
+
+test_conclusion = if (p_value < 0.05) {
+  "The test provided evidence that mean violation counts differed across boroughs."
+} else {
+  "The test provided insufficient evidence that mean violation counts differed across boroughs."
+}
+```
+The highest observed mean was in **`r highest_borough |> pull(borough)`**
+(`r sprintf("%.2f", highest_borough |> pull(borough_mean))` violations per
+inspection), and the lowest was in **`r lowest_borough |> pull(borough)`**
+(`r sprintf("%.2f", lowest_borough |> pull(borough_mean))` violations per
+inspection). Welch's ANOVA yielded an F statistic of
+`r sprintf("%.2f", f_stat)`, with `r df_num` and
+`r sprintf("%.2f", df_den)` degrees of freedom
+(*p* `r p_label`). `r test_conclusion` Because this comparison pooled public
+and private cafeterias, differences in the mix of permit types may partly
+explain the observed borough differences.

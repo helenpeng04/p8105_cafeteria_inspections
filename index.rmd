@@ -1,0 +1,26 @@
+---
+title: "Food Safety Violations in NYC School Cafeterias"
+---
+
+<img src="images/school-meal.jpg"
+     alt="A school meal served on a cafeteria tray"
+     style="display: block; width: 100%; max-width: 600px; height: auto; margin: 0 auto;">
+
+*Photo by the U.S. Department of Agriculture.*
+
+## About the project
+
+Families can see what’s on the school lunch menu, but they rarely see how
+the food is stored, handled, or prepared. Cafeteria inspections offer a
+look at those practices, from how food is kept at safe temperatures to
+how kitchens prevent contamination and pest activity.
+
+We analyzed 7,900 New York City school cafeteria inspections from January
+2025 through November 25, 2026. We examined what inspectors cited most
+often and how their findings varied by borough, school sector, and month.
+
+## Explore the project
+
+- [Full report](p8105_Final_Report.html)
+- [Data and cleaning](p8105_Final_Report.html#data)
+- [GitHub repository](https://github.com/helenpeng04/p8105_cafeteria_inspections)

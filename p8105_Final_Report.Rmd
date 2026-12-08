@@ -13,7 +13,7 @@ violations = cafeteria_data$violations
 inspections = cafeteria_data$inspections
 ```
 
-**Team Members (Uni #):**
+**Team Members (Uni \#):**
 
 - Helen Peng (hwp2110)
 - Astrid Xu (xx2519)
@@ -21,9 +21,10 @@ inspections = cafeteria_data$inspections
 - Lin Cao (lc4152)
 - Yuyi Lin (ysl2122)
 
-**Project Title:** Food Safety Violations in NYC Public School Cafeterias
+**Project Title:** Food Safety Violations in NYC School Cafeterias
 
 ## Motivation
+
 Students and families rely on school cafeterias for breakfast and lunch, but they rarely see how that food is stored, handled, or prepared. Food safety inspections can identify problems such as unsafe holding temperatures, inadequate handwashing facilities, or signs of pests before they lead to illness. Knowing which violations are most common can help schools identify where to focus their food safety efforts. We will use 2025-2026 NYC public school cafeteria inspection records to examine which critical violations were cited most often and how the proportion of inspections with at least one critical violation varied across boroughs.
 
 ## Related work
@@ -47,13 +48,243 @@ To calculate the percentage of visits with a critical violation, we grouped reco
 ### Data validation
 
 Within the study period, every record had a cafeteria ID, borough, and permit type. Every cited violation had a recognized DOHMH severity code, and we found no exact duplicate rows. When an inspection appeared on multiple rows, the borough and permit type agreed across those rows.
-***
+
+The 14,214 records in the study window represented 7,900 unique cafeteria–inspection date pairs. We found no exact duplicate rows, missing cafeteria IDs, boroughs, or permit types. Borough and permit type agreed across all rows from the same inspection. The four permit categories accounted for all 7,900 inspections.
+
+We classified 2,583 inspections (32.7%) as having no citations because none of their rows contained a violation code. Another 45 inspections had both a blank-code row and a row with a citation. We classified those as having a citation. All critical citation rows had a violation code. For the location plot, 2,253 of 2,274 cafeterias had coordinates within the map bounds. All cafeterias remained in the inspection analyses.
 
 ## Exploratory analysis
-***
+
+### Inspection coverage and overall citation counts
+
+From January 1, 2025 through November 25, 2026, we analyzed 7,900 inspections and 14,214 recorded violation in the cleaned violation dataset across 2,274 unique NYC school cafeterias. By borough, 786 cafeterias were in Brooklyn, 504 in Queens, 449 in the Bronx, 399 in Manhattan, and 136 in Staten Island.
+
+Of the 2,274 cafeterias, 1,468 were public and 806 were private. The 7,900 inspections included 5,423 public cafeteria inspections and 2,477 private cafeteria inspections. Public cafeterias averaged 3.69 inspections during the study period, compared with 3.07 for private cafeterias.
+
+Inspectors recorded 11,586 citations across all severity levels. The median was one citation per inspection. At least one citation was recorded in 67.3% of inspections, and 32.7% had no citations.
+
+### Common critical violations and co-occurrence
+
+We ranked the ten most frequently cited critical violation codes across public and private school cafeterias. A single inspection could contribute multiple citations.
+
+```{r top10-critical, fig.width=8, fig.height=5}
+critical_violations =
+  violations |>
+  filter(is_critical, !is.na(violation_code))
+
+critical_counts =
+  critical_violations |>
+  count(violation_code, name = "n_citations") |>
+  arrange(desc(n_citations), violation_code)
+
+top10_critical =
+  critical_counts |>
+  slice_head(n = 10)
+
+citation_counts = setNames(
+  pull(critical_counts, n_citations),
+  pull(critical_counts, violation_code)
+)
+
+top10_critical |>
+  mutate(violation_code = fct_rev(fct_inorder(violation_code))) |>
+  ggplot(aes(x = n_citations, y = violation_code)) +
+  geom_col(fill = "#28658A", width = 0.75) +
+  scale_x_continuous(labels = scales::label_comma()) +
+  labs(
+    x = "Number of critical citations",
+    y = "Violation code"
+  ) +
+  theme_minimal() +
+  theme(panel.grid.major.y = element_blank())
+```
+
+```{r top10-descriptions}
+violation_labels =
+  critical_violations |>
+  semi_join(top10_critical, by = "violation_code") |>
+  filter(!is.na(violation_description)) |>
+  count(violation_code, violation_description, name = "n_description") |>
+  arrange(violation_code, desc(n_description), violation_description) |>
+  distinct(violation_code, .keep_all = TRUE) |>
+  select(violation_code, violation_description)
+
+top10_critical |>
+  left_join(violation_labels, by = "violation_code") |>
+  select(violation_code, violation_description) |>
+  knitr::kable(
+    col.names = c("Violation code", "Recorded description"),
+    caption = "Descriptions of the ten most frequently cited critical violation codes."
+  )
+```
+Evidence of mice or the presence of live mice (04L) was the most frequently recorded critical violation, with `r scales::comma(citation_counts[["04L"]])` citations. It was cited more than twice as often as either cold food held above required temperatures (02G, `r scales::comma(citation_counts[["02G"]])` citations) or inadequate protection of food, supplies, or equipment from contamination (06C, `r scales::comma(citation_counts[["06C"]])` citations). Other frequently cited codes involved flies, cockroaches, and hot food held below the required temperature. Pest activity and improper food holding temperatures were recurring findings in the inspection records.
+
+We also examined which critical violations were cited together during the same visit. Among the most common pairs, evidence of mice appeared with flies or other nuisance pests in 111 inspections, inadequate protection from contamination in 104, and improper cold holding temperatures in 98. These counts describe how often the citations appeared together. Public and private cafeteria inspections Inspectors cited at least one critical violation in 51.6% of private cafeteria inspections and 27.5% of public cafeteria inspections. The percentage varied across private permit categories. It was 56.7% for nonprofit cafeterias, 54.5% for for-profit cafeterias, and 25.9% for cafeterias in the private category without a profit designation.
+
+The percentage was higher in private cafeteria inspections in all five boroughs. The gap ranged from 15.3 percentage points in the Bronx to 30.5 in Staten Island. Brooklyn had a similarly large gap of 30.0 percentage points. Staten Island’s estimate was based on 86 private inspections, compared with 1,073 in Brooklyn.
+
+We then counted distinct critical violation codes per visit to see whether the public–private difference extended to inspections with multiple critical citations. We grouped inspections into zero, one, two, or three or more critical violations. Inspectors cited two or more in 21.4% of private inspections and 6.3% of public inspections.
+
+### Geographic distribution of cafeterias and violations
+
+The following map displays the number of violations recorded at each cafeteria across NYC. Each marker represents one unique cafeteria, with its color indicating the total violation count during our study period. Clicking a marker displays the cafeteria ID, borough, school type (private or public), number of violations, number of inspections, and most recent inspection date.
+
+```{r}
+
+library(leaflet)
+source("clean_data.R")
+cafeteria_data = clean_cafeteria_data()
+
+violations = cafeteria_data[["violations"]]
+inspections = cafeteria_data[["inspections"]] |> 
+  mutate(
+    school_type = case_when(
+      site_type == "FSE (Public School Cafeteria)" ~ "Public", 
+      TRUE ~ "Private")) |> 
+  select(-site_type)
+
+cafeteria_summary =
+  inspections |>
+  group_by(cafeteria_id) |>
+  summarize(
+    borough = first(borough),
+    latitude = first(latitude),
+    longitude = first(longitude),
+    school_type = first(school_type),
+    n_violations = sum(n_violations, na.rm = TRUE),
+    n_inspections = n_distinct(inspection_date),
+    last_inspection = max(inspection_date, na.rm = TRUE)
+  ) |>
+  distinct(cafeteria_id, .keep_all = TRUE) 
+
+pal = colorNumeric(
+  palette = "viridis",
+  domain = pull(cafeteria_summary, n_violations)
+)
+
+cafeteria_summary  |>
+  filter(
+    !is.na(latitude),
+    !is.na(longitude),
+    latitude != 0,
+    longitude != 0
+  ) |>
+  leaflet() |> 
+  addTiles() |> 
+  addCircleMarkers(
+    lng = ~longitude,
+    lat = ~latitude,
+    color = ~pal(n_violations),
+    radius = 2,
+    stroke = FALSE,
+    fillOpacity = 0.8,
+    popup = ~paste0(
+      "Cafeteria ID: ", cafeteria_id,
+      "<br>Borough: ", borough,
+      "<br>School Type: ", school_type,
+      "<br>Number of Violations: ", n_violations,
+      "<br>Number of Inspections: ", n_inspections,
+      "<br>Last Inspection Date: ", as.character(last_inspection)
+    )
+  ) |>
+  addLegend(
+    pal = pal,
+    values = ~n_violations,
+    title = "Number of Violations",
+    position = "bottomright"
+  )
+```
+
+Most cafeterias had fewer than 10 recorded violations during our study period, so the majority of markers appear purple on the map.
+
+## Inspection Frequency Across Boroughs and School Type
+
+To investigate whether inspection frequency differed across the five boroughs, we calculated the number of inspections per unique cafeteria during the study period. On average, each cafeteria received approximately 3.47 inspections. Brooklyn had an average of 3.53 inspections per cafeteria, followed by Manhattan (3.65), Queens (3.48), the Bronx (3.29), and Staten Island (3.25). Overall, the average inspection frequency was relatively consistent across boroughs, with a range of only 0.40 inspections per cafeteria.
+
+A Kruskal-Wallis test followed by pairwise Wilcoxon rank-sum tests with Bonferroni adjustment identified statistically significant differences between several boroughs. However, the small differences in average inspection frequency suggest that these statistically significant findings may have limited practical significance.
+
+Similarly, to investigate whether inspection frequency differs between private and public cafeterias, we calculated the number of inspections per unique cafeteria during the study period. On average, private cafeterias received 3.07 inspections, compared to 3.69 inspections for public cafeterias. A Wilcoxon rank-sum test indicated a statistically significant difference in inspection frequency distributions between the two school types. However, the difference in average inspection frequency was only 0.62 inspections per cafeteria, again suggesting that statistical significance does not necessarily translate into substantial practical significance.
+
+### Monthly patterns
+
+Because inspection volume varied by month, we plotted the percentage of inspections with at least one critical violation by month and sector. The percentage was higher among private inspections in 22 of 23 months. The exception was July 2025, when inspectors cited a critical violation in 4 of 17 private inspections and 129 of 396 public inspections. The final month includes visits through November 25, 2026.
 
 ## Additional analysis
-***
+
+### Differences in Mean Violation Counts Across Boroughs
+
+We examined whether the mean number of violations per inspection differed across the five boroughs. We counted both critical and noncritical violations and included inspections with zero citations. We first calculated each cafeteria's mean violation count per inspection so that each cafeteria contributed equally to its borough's mean. We then compared the five borough means using Welch's one-way ANOVA, which allows the group variances to differ.
+
+```{r borough-welch-anova}
+cafeteria_means =
+  inspections |>
+  group_by(borough, cafeteria_id) |>
+  summarize(
+    mean_violations = mean(n_violations),
+    .groups = "drop"
+  )
+
+borough_summary =
+  cafeteria_means |>
+  group_by(borough) |>
+  summarize(
+    n_cafeterias = n(),
+    borough_mean = mean(mean_violations),
+    sd_violations = sd(mean_violations),
+    .groups = "drop"
+  )
+
+borough_test = oneway.test(
+  mean_violations ~ borough,
+  data = cafeteria_means,
+  var.equal = FALSE
+)
+
+f_stat = unname(borough_test[["statistic"]])
+test_df = borough_test[["parameter"]]
+df_num = test_df[["num df"]]
+df_den = test_df[["denom df"]]
+p_value = borough_test[["p.value"]]
+
+p_label = if (p_value < 0.001) {
+  "< 0.001"
+} else {
+  paste("=", format.pval(p_value, digits = 3))
+}
+
+highest_borough =
+  borough_summary |>
+  slice_max(borough_mean, n = 1, with_ties = FALSE)
+
+lowest_borough =
+  borough_summary |>
+  slice_min(borough_mean, n = 1, with_ties = FALSE)
+
+mean_gap = pull(highest_borough, borough_mean) -
+  pull(lowest_borough, borough_mean)
+
+test_conclusion = if (p_value < 0.05) {
+  "The test provided evidence that at least one borough mean differed."
+} else {
+  "The test provided insufficient evidence that the borough means differed."
+}
+
+knitr::kable(
+  borough_summary,
+  digits = 2,
+  col.names = c(
+    "Borough",
+    "Cafeterias",
+    "Mean violations per inspection",
+    "SD of cafeteria means"
+  ),
+  caption = "Cafeteria-level mean violation counts by borough."
+)
+```
+
+The highest observed mean was in `r pull(highest_borough, borough)` (`r sprintf("%.2f", pull(highest_borough, borough_mean))` violations per inspection), and the lowest was in `r pull(lowest_borough, borough)` (`r sprintf("%.2f", pull(lowest_borough, borough_mean))`), a difference of about `r sprintf("%.2f", mean_gap)` violations per inspection. Welch's ANOVA yielded an $F$ statistic of `r sprintf("%.2f", f_stat)` with `r df_num` and `r sprintf("%.2f", df_den)` degrees of freedom (*p* `r p_label`). `r test_conclusion` This comparison pooled public and private cafeterias, so differences in the mix of permit types may partly explain the observed borough patterns.
+
 
 ## Discussion
-***
+
+------------------------------------------------------------------------

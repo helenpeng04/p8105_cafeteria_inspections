@@ -250,7 +250,7 @@ top10_critical = critical_counts |>
 # Convert the top 10 critical violation codes into binary variables at the inspection level (1 = violation presence, 0 = absence).
 occurrence =
   critical_violations |>
-  filter(violation_code %in% top10_critical$violation_code) |>
+  filter(violation_code %in% pull(top10_critical,violation_code)) |>
   distinct(cafeteria_id, inspection_date, violation_code) |>
   mutate(present = 1) |>
   pivot_wider(
@@ -266,7 +266,7 @@ occurrence =
     by = c("cafeteria_id", "inspection_date")) |>
   mutate(
     across(
-      all_of(top10_critical$violation_code),
+      all_of(pull(top10_critical,violation_code)),
       ~ replace_na(.x, 0)
     )
   )
@@ -290,7 +290,7 @@ violation_rename = c(
 # Calculate co-occurrence frequencies
 violation_matrix =
   occurrence |>
-  select(all_of(top10_critical$violation_code)) |>
+  select(all_of(pull(top10_critical,violation_code))) |>
   as.matrix()
 
 occurrence_counts =
@@ -347,7 +347,7 @@ violation_comparison =
       select(cafeteria_id, inspection_date, borough, school_sector),
     by = c("cafeteria_id", "inspection_date")) |>
   pivot_longer(
-    cols = all_of(top10_critical$violation_code),
+    cols = all_of(pull(top10_critical,violation_code)),
     names_to = "violation_code",
     values_to = "present") |>
   group_by(borough, school_sector, violation_code) |>
