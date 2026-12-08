@@ -115,6 +115,11 @@ local({
       )
     ) |>
     select(-site_type)
+  
+  borough_boundaries =
+  tigris::counties(state = "NY", cb = TRUE) |>
+  filter(NAME %in% c("Bronx", "Kings", "New York", "Queens", "Richmond")) |>
+  sf::st_transform(4326)
 
   cafeteria_summary =
     inspections |>
@@ -145,7 +150,10 @@ pal = colorBin(
       longitude != 0
     ) |>
     leaflet() |>
-    addTiles() |>
+    addTiles(
+  urlTemplate = "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+  attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>'
+) |>
     addCircleMarkers(
       lng = ~longitude,
       lat = ~latitude,
@@ -163,9 +171,9 @@ pal = colorBin(
       )
     ) |>
     addLegend(
-      pal = pal,
-      values = ~n_violations,
-      title = "Number of Violations",
+      colors = pal(c(0, 1, 6, 11)),
+      labels = c("0", "1–5", "6–10", "11+"),
+      title = "Total citations",
       position = "bottomright"
     )
 })

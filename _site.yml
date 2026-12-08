@@ -10,7 +10,12 @@ navbar:
     - text: "Findings"
       href: findings.html
     - text: "Final Report"
-      href: p8105_Final_Report.html
+      href: p8105_Final_Report.htm
+  right:
+    - icon: fa-envelope fa-lg
+      href: "mailto:hs3653@cumc.columbia.edu"
+    - icon: fa-github fa-lg
+      href: "https://github.com/helenpeng04"
 output:
   html_document:
     theme: cerulean

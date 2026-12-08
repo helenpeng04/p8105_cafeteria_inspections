@@ -39,9 +39,6 @@ inspections and 129 of 396 public inspections that month.
 
 ![Monthly percentage of inspections with at least one critical violation by school sector.](yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-3-2.png)
 
-The public–private difference persisted after adjusting for borough and
-year. The private permit categories also differed. The percentage with
-a critical violation ranged from **25.9%** in the category without a
-profit designation to **56.7%** in the nonprofit category.
+After adjusting for borough and inspection year, private cafeteria inspections had **3.96 times the odds of two or more critical violations** compared with public cafeteria inspections (95% CI 3.41-4.60). The confidence interval does not account for repeat visits to the same cafeteria.
 
-[See the borough, permit-type, and adjusted results in the full report.](p8105_Final_Report.html) · [Data and methods](data.html)
+[Full report](p8105_Final_Report.html) · [Data and methods](data.html)
