@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+
+<html xmlns="http://www.w3.org/1999/xhtml">
+
+<head>
+
+<meta charset="utf-8">
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="generator" content="pandoc" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style type="text/css">
+@font-face {
+font-family: octicons-link;
+src: url(data:font/woff;charset=utf-8;base64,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) format('woff');
+}
+body {
+-webkit-text-size-adjust: 100%;
+text-size-adjust: 100%;
+color: #333;
+font-family: "Helvetica Neue", Helvetica, "Segoe UI", Arial, freesans, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+font-size: 16px;
+line-height: 1.6;
+word-wrap: break-word;
+}
+a {
+background-color: transparent;
+}
+a:active,
+a:hover {
+outline: 0;
+}
+strong {
+font-weight: bold;
+}
+h1 {
+font-size: 2em;
+margin: 0.67em 0;
+}
+img {
+border: 0;
+}
+hr {
+box-sizing: content-box;
+height: 0;
+}
+pre {
+overflow: auto;
+}
+code,
+kbd,
+pre {
+font-family: monospace, monospace;
+font-size: 1em;
+}
+input {
+color: inherit;
+font: inherit;
+margin: 0;
+}
+html input[disabled] {
+cursor: default;
+}
+input {
+line-height: normal;
+}
+input[type="checkbox"] {
+box-sizing: border-box;
+padding: 0;
+}
+table {
+border-collapse: collapse;
+border-spacing: 0;
+}
+td,
+th {
+padding: 0;
+}
+* {
+box-sizing: border-box;
+}
+input {
+font: 13px / 1.4 Helvetica, arial, nimbussansl, liberationsans, freesans, clean, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol";
+}
+a {
+color: #4078c0;
+text-decoration: none;
+}
+a:hover,
+a:active {
+text-decoration: underline;
+}
+hr {
+height: 0;
+margin: 15px 0;
+overflow: hidden;
+background: transparent;
+border: 0;
+border-bottom: 1px solid #ddd;
+}
+hr:before {
+display: table;
+content: "";
+}
+hr:after {
+display: table;
+clear: both;
+content: "";
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+margin-top: 15px;
+margin-bottom: 15px;
+line-height: 1.1;
+}
+h1 {
+font-size: 30px;
+}
+h2 {
+font-size: 21px;
+}
+h3 {
+font-size: 16px;
+}
+h4 {
+font-size: 14px;
+}
+h5 {
+font-size: 12px;
+}
+h6 {
+font-size: 11px;
+}
+blockquote {
+margin: 0;
+}
+ul,
+ol {
+padding: 0;
+margin-top: 0;
+margin-bottom: 0;
+}
+ol ol,
+ul ol {
+list-style-type: lower-roman;
+}
+ul ul ol,
+ul ol ol,
+ol ul ol,
+ol ol ol {
+list-style-type: lower-alpha;
+}
+dd {
+margin-left: 0;
+}
+code {
+font-family: Consolas, "Liberation Mono", Menlo, Courier, monospace;
+font-size: 12px;
+}
+pre {
+margin-top: 0;
+margin-bottom: 0;
+font: 12px Consolas, "Liberation Mono", Menlo, Courier, monospace;
+}
+.select::-ms-expand {
+opacity: 0;
+}
+.octicon {
+font: normal normal normal 16px/1 octicons-link;
+display: inline-block;
+text-decoration: none;
+text-rendering: auto;
+-webkit-font-smoothing: antialiased;
+-moz-osx-font-smoothing: grayscale;
+-webkit-user-select: none;
+-moz-user-select: none;
+-ms-user-select: none;
+user-select: none;
+}
+.octicon-link:before {
+content: '\f05c';
+}
+.markdown-body:before {
+display: table;
+content: "";
+}
+.markdown-body:after {
+display: table;
+clear: both;
+content: "";
+}
+.markdown-body>*:first-child {
+margin-top: 0 !important;
+}
+.markdown-body>*:last-child {
+margin-bottom: 0 !important;
+}
+a:not([href]) {
+color: inherit;
+text-decoration: none;
+}
+.anchor {
+display: inline-block;
+padding-right: 2px;
+margin-left: -18px;
+}
+.anchor:focus {
+outline: none;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+margin-top: 1em;
+margin-bottom: 16px;
+font-weight: bold;
+line-height: 1.4;
+}
+h1 .octicon-link,
+h2 .octicon-link,
+h3 .octicon-link,
+h4 .octicon-link,
+h5 .octicon-link,
+h6 .octicon-link {
+color: #000;
+vertical-align: middle;
+visibility: hidden;
+}
+h1:hover .anchor,
+h2:hover .anchor,
+h3:hover .anchor,
+h4:hover .anchor,
+h5:hover .anchor,
+h6:hover .anchor {
+text-decoration: none;
+}
+h1:hover .anchor .octicon-link,
+h2:hover .anchor .octicon-link,
+h3:hover .anchor .octicon-link,
+h4:hover .anchor .octicon-link,
+h5:hover .anchor .octicon-link,
+h6:hover .anchor .octicon-link {
+visibility: visible;
+}
+h1 {
+padding-bottom: 0.3em;
+font-size: 2.25em;
+line-height: 1.2;
+border-bottom: 1px solid #eee;
+}
+h1 .anchor {
+line-height: 1;
+}
+h2 {
+padding-bottom: 0.3em;
+font-size: 1.75em;
+line-height: 1.225;
+border-bottom: 1px solid #eee;
+}
+h2 .anchor {
+line-height: 1;
+}
+h3 {
+font-size: 1.5em;
+line-height: 1.43;
+}
+h3 .anchor {
+line-height: 1.2;
+}
+h4 {
+font-size: 1.25em;
+}
+h4 .anchor {
+line-height: 1.2;
+}
+h5 {
+font-size: 1em;
+}
+h5 .anchor {
+line-height: 1.1;
+}
+h6 {
+font-size: 1em;
+color: #777;
+}
+h6 .anchor {
+line-height: 1.1;
+}
+p,
+blockquote,
+ul,
+ol,
+dl,
+table,
+pre {
+margin-top: 0;
+margin-bottom: 16px;
+}
+hr {
+height: 4px;
+padding: 0;
+margin: 16px 0;
+background-color: #e7e7e7;
+border: 0 none;
+}
+ul,
+ol {
+padding-left: 2em;
+}
+ul ul,
+ul ol,
+ol ol,
+ol ul {
+margin-top: 0;
+margin-bottom: 0;
+}
+li>p {
+margin-top: 16px;
+}
+dl {
+padding: 0;
+}
+dl dt {
+padding: 0;
+margin-top: 16px;
+font-size: 1em;
+font-style: italic;
+font-weight: bold;
+}
+dl dd {
+padding: 0 16px;
+margin-bottom: 16px;
+}
+blockquote {
+padding: 0 15px;
+color: #777;
+border-left: 4px solid #ddd;
+}
+blockquote>:first-child {
+margin-top: 0;
+}
+blockquote>:last-child {
+margin-bottom: 0;
+}
+table {
+display: block;
+width: 100%;
+overflow: auto;
+word-break: normal;
+word-break: keep-all;
+}
+table th {
+font-weight: bold;
+}
+table th,
+table td {
+padding: 6px 13px;
+border: 1px solid #ddd;
+}
+table tr {
+background-color: #fff;
+border-top: 1px solid #ccc;
+}
+table tr:nth-child(2n) {
+background-color: #f8f8f8;
+}
+img {
+max-width: 100%;
+box-sizing: content-box;
+background-color: #fff;
+}
+code {
+padding: 0;
+padding-top: 0.2em;
+padding-bottom: 0.2em;
+margin: 0;
+font-size: 85%;
+background-color: rgba(0,0,0,0.04);
+border-radius: 3px;
+}
+code:before,
+code:after {
+letter-spacing: -0.2em;
+content: "\00a0";
+}
+pre>code {
+padding: 0;
+margin: 0;
+font-size: 100%;
+word-break: normal;
+white-space: pre;
+background: transparent;
+border: 0;
+}
+.highlight {
+margin-bottom: 16px;
+}
+.highlight pre,
+pre {
+padding: 16px;
+overflow: auto;
+font-size: 85%;
+line-height: 1.45;
+background-color: #f7f7f7;
+border-radius: 3px;
+}
+.highlight pre {
+margin-bottom: 0;
+word-break: normal;
+}
+pre {
+word-wrap: normal;
+}
+pre code {
+display: inline;
+max-width: initial;
+padding: 0;
+margin: 0;
+overflow: initial;
+line-height: inherit;
+word-wrap: normal;
+background-color: transparent;
+border: 0;
+}
+pre code:before,
+pre code:after {
+content: normal;
+}
+kbd {
+display: inline-block;
+padding: 3px 5px;
+font-size: 11px;
+line-height: 10px;
+color: #555;
+vertical-align: middle;
+background-color: #fcfcfc;
+border: solid 1px #ccc;
+border-bottom-color: #bbb;
+border-radius: 3px;
+box-shadow: inset 0 -1px 0 #bbb;
+}
+.pl-c {
+color: #969896;
+}
+.pl-c1,
+.pl-s .pl-v {
+color: #0086b3;
+}
+.pl-e,
+.pl-en {
+color: #795da3;
+}
+.pl-s .pl-s1,
+.pl-smi {
+color: #333;
+}
+.pl-ent {
+color: #63a35c;
+}
+.pl-k {
+color: #a71d5d;
+}
+.pl-pds,
+.pl-s,
+.pl-s .pl-pse .pl-s1,
+.pl-sr,
+.pl-sr .pl-cce,
+.pl-sr .pl-sra,
+.pl-sr .pl-sre {
+color: #183691;
+}
+.pl-v {
+color: #ed6a43;
+}
+.pl-id {
+color: #b52a1d;
+}
+.pl-ii {
+background-color: #b52a1d;
+color: #f8f8f8;
+}
+.pl-sr .pl-cce {
+color: #63a35c;
+font-weight: bold;
+}
+.pl-ml {
+color: #693a17;
+}
+.pl-mh,
+.pl-mh .pl-en,
+.pl-ms {
+color: #1d3e81;
+font-weight: bold;
+}
+.pl-mq {
+color: #008080;
+}
+.pl-mi {
+color: #333;
+font-style: italic;
+}
+.pl-mb {
+color: #333;
+font-weight: bold;
+}
+.pl-md {
+background-color: #ffecec;
+color: #bd2c00;
+}
+.pl-mi1 {
+background-color: #eaffea;
+color: #55a532;
+}
+.pl-mdr {
+color: #795da3;
+font-weight: bold;
+}
+.pl-mo {
+color: #1d3e81;
+}
+kbd {
+display: inline-block;
+padding: 3px 5px;
+font: 11px Consolas, "Liberation Mono", Menlo, Courier, monospace;
+line-height: 10px;
+color: #555;
+vertical-align: middle;
+background-color: #fcfcfc;
+border: solid 1px #ccc;
+border-bottom-color: #bbb;
+border-radius: 3px;
+box-shadow: inset 0 -1px 0 #bbb;
+}
+.task-list-item {
+list-style-type: none;
+}
+.task-list-item+.task-list-item {
+margin-top: 3px;
+}
+.task-list-item input {
+margin: 0 0.35em 0.25em -1.6em;
+vertical-align: middle;
+}
+:checked+.radio-label {
+z-index: 1;
+position: relative;
+border-color: #4078c0;
+}
+.sourceLine {
+display: inline-block;
+}
+code .kw { color: #000000; }
+code .dt { color: #ed6a43; }
+code .dv { color: #009999; }
+code .bn { color: #009999; }
+code .fl { color: #009999; }
+code .ch { color: #009999; }
+code .st { color: #183691; }
+code .co { color: #969896; }
+code .ot { color: #0086b3; }
+code .al { color: #a61717; }
+code .fu { color: #63a35c; }
+code .er { color: #a61717; background-color: #e3d2d2; }
+code .wa { color: #000000; }
+code .cn { color: #008080; }
+code .sc { color: #008080; }
+code .vs { color: #183691; }
+code .ss { color: #183691; }
+code .im { color: #000000; }
+code .va {color: #008080; }
+code .cf { color: #000000; }
+code .op { color: #000000; }
+code .bu { color: #000000; }
+code .ex { color: #000000; }
+code .pp { color: #999999; }
+code .at { color: #008080; }
+code .do { color: #969896; }
+code .an { color: #008080; }
+code .cv { color: #008080; }
+code .in { color: #008080; }
+</style>
+<style>
+body {
+box-sizing: border-box;
+min-width: 200px;
+max-width: 980px;
+margin: 0 auto;
+padding: 45px;
+padding-top: 0px;
+}
+</style>
+
+
+</head>
+
+<body>
+
+<h1 id="lin_statistical_analysis">Lin_statistical_analysis</h1>
+<p>2026-12-02</p>
+<p>I counted citations by violation code and ranked the ten most
+frequently cited codes. Because a single inspection can result in
+multiple citations, the figure shows citation counts. The accompanying
+table provides the recorded description for each code.</p>
+<h2 id="top-10-critical-violation-codes">Top 10 Critical Violation
+Codes</h2>
+<p><img role="img" src="data:image/png;base64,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" /><!-- --></p>
+<h2 id="descriptions-cited-critical-violation-codes">Descriptions cited
+critical violation codes</h2>
+<table>
+<thead>
+<tr>
+<th align="left">Violation code</th>
+<th align="left">Description</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">04L</td>
+<td align="left">Evidence of mice or live mice in establishment’s food
+or non-food areas.</td>
+</tr>
+<tr>
+<td align="left">02G</td>
+<td align="left">Cold TCS food item held above 41 °F; smoked or
+processed fish held above 38 °F; intact raw eggs held above 45 °F; or
+reduced oxygen packaged (ROP) TCS foods held above required temperatures
+except during active necessary preparation.</td>
+</tr>
+<tr>
+<td align="left">06C</td>
+<td align="left">Food, supplies, or equipment not protected from
+potential source of contamination during storage, preparation,
+transportation, display, service or from customer’s refillable, reusable
+container. Condiments not in single-service containers or dispensed
+directly by the vendor.</td>
+</tr>
+<tr>
+<td align="left">04N</td>
+<td align="left">Filth flies or food/refuse/sewage associated with
+(FRSA) flies or other nuisance pests in establishment’s food and/or
+non-food areas. FRSA flies include house flies, blow flies, bottle
+flies, flesh flies, drain flies, Phorid flies and fruit flies.</td>
+</tr>
+<tr>
+<td align="left">04A</td>
+<td align="left">Food Protection Certificate (FPC) not held by manager
+or supervisor of food operations.</td>
+</tr>
+<tr>
+<td align="left">02B</td>
+<td align="left">Hot TCS food item not held at or above 140 °F.</td>
+</tr>
+<tr>
+<td align="left">04M</td>
+<td align="left">Live roaches in facility’s food or non-food area.</td>
+</tr>
+<tr>
+<td align="left">06D</td>
+<td align="left">Food contact surface not properly washed, rinsed and
+sanitized after each use and following any activity when contamination
+may have occurred.</td>
+</tr>
+<tr>
+<td align="left">05D</td>
+<td align="left">No hand washing facility in or adjacent to toilet room
+or within 25 feet of a food preparation, food service or ware washing
+area. Hand washing facility not accessible, obstructed or used for
+non-hand washing purposes. No hot and cold running water or water at
+inadequate pressure. No soap or acceptable hand-drying device.</td>
+</tr>
+<tr>
+<td align="left">06F</td>
+<td align="left">Wiping cloths not stored clean and dry, or in a
+sanitizing solution, between uses.</td>
+</tr>
+</tbody>
+</table>
+<p>Evidence of mice or the presence of live mice (04L) was the most
+frequently cited critical violation, with 1,006 citations. It was cited
+more than twice as often as either cold food held above required
+temperatures (02G, 476 citations) or inadequate protection of food,
+supplies, or equipment from contamination (06C, 476 citations).</p>
+<p>Other frequently cited violations involved flies or other nuisance
+pests (04N), live cockroaches (04M), and hot food held below the
+required temperature (02B). Together, these findings show that pest
+activity and improper holding temperatures appeared repeatedly among the
+most frequently cited critical violations. Since a cafeteria can be
+inspected and cited more than once, the counts describe how often
+violations were recorded during the study period.</p>
+<p>ANOVA Test: does the mean number of violations per inspection,
+averaged first within each cafeteria, differ across the five
+boroughs?</p>
+<table>
+<thead>
+<tr>
+<th align="left">Borough</th>
+<th align="right">Cafeterias</th>
+<th align="right">Mean violations</th>
+<th align="right">SD</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">Bronx</td>
+<td align="right">449</td>
+<td align="right">1.12</td>
+<td align="right">0.88</td>
+</tr>
+<tr>
+<td align="left">Brooklyn</td>
+<td align="right">786</td>
+<td align="right">1.73</td>
+<td align="right">1.28</td>
+</tr>
+<tr>
+<td align="left">Manhattan</td>
+<td align="right">399</td>
+<td align="right">1.51</td>
+<td align="right">0.91</td>
+</tr>
+<tr>
+<td align="left">Queens</td>
+<td align="right">504</td>
+<td align="right">1.41</td>
+<td align="right">1.18</td>
+</tr>
+<tr>
+<td align="left">Staten Island</td>
+<td align="right">136</td>
+<td align="right">1.13</td>
+<td align="right">0.99</td>
+</tr>
+</tbody>
+</table>
+<p>Welch ANOVA for mean violation counts across NYC boroughs</p>
+<table>
+<thead>
+<tr>
+<th align="left">Test</th>
+<th align="left">F statistic</th>
+<th align="right">Numerator df</th>
+<th align="left">Denominator df</th>
+<th align="left">p-value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td align="left">Welch one-way ANOVA</td>
+<td align="left">28.83</td>
+<td align="right">4</td>
+<td align="left">718.07</td>
+<td align="left">&lt;0.001</td>
+</tr>
+</tbody>
+</table>
+<p>The highest observed mean was in <strong>Brooklyn</strong> (1.73
+violations per inspection), and the lowest was in <strong>Bronx</strong>
+(1.12 violations per inspection). Welch’s ANOVA yielded an F statistic
+of 28.83, with 4 and 718.07 degrees of freedom (<em>p</em> &lt; 0.001).
+The test provided evidence that mean violation counts differed across
+boroughs. Because this comparison pooled public and private cafeterias,
+differences in the mix of permit types may partly explain the observed
+borough differences.</p>
+
+</body>
+</html>

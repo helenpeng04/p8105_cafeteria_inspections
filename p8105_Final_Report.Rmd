@@ -5,7 +5,6 @@ output:
   html_document:
     toc: true
     toc_float: true
-    self_contained: true
 ---
 
 ```{r setup, include=FALSE}
@@ -162,7 +161,7 @@ cafeteria_summary  |>
     longitude != 0
   ) |>
   leaflet() |> 
-  addTiles() |> 
+  addProviderTiles("OpenStreetMap.Mapnik") |> 
   addCircleMarkers(
     lng = ~longitude,
     lat = ~latitude,
