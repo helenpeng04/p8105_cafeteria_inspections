@@ -1,0 +1,44 @@
+---
+title: "Key Findings"
+---
+
+Across 7,900 NYC school cafeteria inspections from January 2025 through
+November 25, 2026, inspectors cited at least one critical violation in
+**51.6% of private inspections** and **27.5% of public inspections**.
+The difference extended to visits with multiple critical violations.
+
+## How often did inspectors find multiple critical violations?
+
+Inspectors cited two or more critical violations in **about one in five
+private inspections** (21.4%, or 529 of 2,477) and **one in sixteen public
+inspections** (6.3%, or 342 of 5,423).
+
+![Percentage of public and private inspections with zero, one, two, or three or more critical violations.](borough_school_comparison_hyder_files/figure-gfm/critical-count-by-sector-1.png)
+
+## What were inspectors finding?
+
+Evidence of mice was the most frequently cited critical violation citywide,
+appearing in **1,006 inspections**. The next two most common were cold
+food held above the required temperature and inadequate protection from
+contamination, each cited in **476 inspections**. In Brooklyn, evidence
+of mice and inadequate protection from contamination stood out among
+private cafeteria inspections.
+
+![Common critical violations by borough and school sector.](Astrid_statistical_analysi_files/figure-gfm/unnamed-chunk-6-1.png)
+
+Each bar shows the percentage of inspections in that borough and school
+sector that cited the violation. An inspection can contribute to more than
+one category.
+
+## Did the difference persist over time?
+
+Private cafeteria inspections had a higher percentage with a critical
+violation in **all five boroughs and 22 of 23 months**. July 2025 was the
+exception. Inspectors cited a critical violation in 4 of 17 private
+inspections and 129 of 396 public inspections that month.
+
+![Monthly percentage of inspections with at least one critical violation by school sector.](yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-3-2.png)
+
+After adjusting for borough and inspection year, private cafeteria inspections had **3.96 times the odds of two or more critical violations** compared with public cafeteria inspections (95% CI 3.41-4.60). The confidence interval does not account for repeat visits to the same cafeteria.
+
+[Full report](p8105_Final_Report.html) · [Data and methods](data.html)

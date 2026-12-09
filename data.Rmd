@@ -1,0 +1,20 @@
+---
+title: "Data & Methods"
+---
+
+## Data source
+
+We used NYC Department of Health and Mental Hygiene school cafeteria inspection records from January 1, 2025 through November 25, 2026. The study included 7,900 inspections at 2,274 cafeterias.
+
+- [NYC Open Data and data dictionary](https://data.cityofnewyork.us/Health/DOHMH-School-Cafeteria-Inspections-2020-Present-/5ery-qagt)
+- [Download the November 27, 2026 CSV](<DOHMH_School_Cafeteria_Inspections_(2020-Present)_20261127.csv>)
+
+## From citations to inspections
+
+An inspection can appear on multiple rows in the raw data. We grouped rows by cafeteria ID and inspection date so each visit counted once. Inspections with no citations stayed in the denominator. We classified an inspection as having a critical violation if it included at least one citation coded `C` (critical violation), `CH` (public health hazard), or `CP` (serious pre-permit violation).
+
+## How we compared cafeterias
+
+We summarized inspection findings by borough, month, and cafeteria permit type. For public–private comparisons, we combined the three private permit categories. We fitted separate logistic regression models for at least one critical violation and for two or more distinct critical violations, adjusting both models for borough and inspection year.
+
+[See the full methods and data validation](p8105_Final_Report.html#data)
