@@ -161,7 +161,10 @@ cafeteria_summary  |>
     longitude != 0
   ) |>
   leaflet() |> 
-  addProviderTiles("OpenStreetMap.Mapnik") |> 
+  addTiles(
+  urlTemplate = "https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+  attribution = '&copy; OpenStreetMap contributors'
+) |> 
   addCircleMarkers(
     lng = ~longitude,
     lat = ~latitude,
