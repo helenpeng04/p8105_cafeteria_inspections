@@ -2,7 +2,10 @@
 title: "Final_Report"
 author: "Hyder Said, Helen Peng, Astrid Xu, Lin Cao, and Yuyi Lin"
 date: "2026-11-28"
-output: github_document
+output: 
+  html_document:
+    toc: true
+    toc_float: true
 ---
 
 ```{r setup, include=FALSE}
@@ -284,8 +287,6 @@ knitr::kable(
 
 The highest observed mean was in `r pull(highest_borough, borough)` (`r sprintf("%.2f", pull(highest_borough, borough_mean))` violations per inspection), and the lowest was in `r pull(lowest_borough, borough)` (`r sprintf("%.2f", pull(lowest_borough, borough_mean))`), a difference of about `r sprintf("%.2f", mean_gap)` violations per inspection. Welch's ANOVA yielded an $F$ statistic of `r sprintf("%.2f", f_stat)` with `r df_num` and `r sprintf("%.2f", df_den)` degrees of freedom (*p* `r p_label`). `r test_conclusion` This comparison pooled public and private cafeterias, so differences in the mix of permit types may partly explain the observed borough patterns.
 
-
-## Discussion
 
 ## Discussion
 
