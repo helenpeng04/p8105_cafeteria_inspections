@@ -1,7 +1,6 @@
 ---
-title: "Final_Report"
+title: "Food Safety Violations in NYC School Cafeterias Report"
 author: "Hyder Said, Helen Peng, Astrid Xu, Lin Cao, and Yuyi Lin"
-date: "2026-11-28"
 output: 
   html_document:
     toc: true
@@ -15,16 +14,6 @@ cafeteria_data = clean_cafeteria_data()
 violations = cafeteria_data$violations
 inspections = cafeteria_data$inspections
 ```
-
-**Team Members (Uni \#):**
-
-- Helen Peng (hwp2110)
-- Astrid Xu (xx2519)
-- Hyder Said (hs3653)
-- Lin Cao (lc4152)
-- Yuyi Lin (ysl2122)
-
-**Project Title:** Food Safety Violations in NYC School Cafeterias
 
 ## Motivation
 
