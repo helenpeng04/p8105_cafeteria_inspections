@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="Yuyi Lin" />
+
+<meta name="date" content="2026-12-04" />
+
+<title>Temporal Trends</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/cerulean.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">NYC Cafeteria Inspections</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="data.html">Data &amp; Methods</a>
+</li>
+<li>
+  <a href="findings.html">Findings</a>
+</li>
+<li>
+  <a href="p8105_Final_Report.htm">Final Report</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="mailto:hs3653@cumc.columbia.edu">
+    <span class="fa fa-envelope fa-lg"></span>
+     
+  </a>
+</li>
+<li>
+  <a href="https://github.com/helenpeng04">
+    <span class="fa fa-github fa-lg"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Temporal Trends</h1>
+<h4 class="author">Yuyi Lin</h4>
+<h4 class="date">2026-12-04</h4>
+
+</div>
+
+
+<div id="create-month-variable-and-publicprivate-variable"
+class="section level2">
+<h2>create month variable and public/private variable</h2>
+<pre class="r"><code>inspection_df = 
+  inspections |&gt; 
+  mutate(
+    month = lubridate::floor_date(inspection_date, unit = &quot;month&quot;),
+    school_sector = case_when(
+      site_type == &quot;FSE (Public School Cafeteria)&quot; ~ &quot;Public&quot;, 
+      TRUE ~ &quot;Private&quot;))</code></pre>
+</div>
+<div id="inspections-per-month" class="section level2">
+<h2>Inspections per month</h2>
+<ul>
+<li>counts vary from 145 to 522 a month, with fewer inspections in late
+summer (also because november 2026 count data is not yet complete), so
+decided to use proportions</li>
+<li><strong>write knit::knitr later</strong></li>
+</ul>
+<pre class="r"><code>inspection_df |&gt; 
+  count(month, name = &quot;n_inspections&quot;)</code></pre>
+<pre><code>## # A tibble: 23 × 2
+##    month      n_inspections
+##    &lt;date&gt;             &lt;int&gt;
+##  1 2025-01-01           251
+##  2 2025-02-01           282
+##  3 2025-03-01           382
+##  4 2025-04-01           357
+##  5 2025-05-01           447
+##  6 2025-06-01           479
+##  7 2025-07-01           413
+##  8 2025-08-01           203
+##  9 2025-09-01           254
+## 10 2025-10-01           398
+## # ℹ 13 more rows</code></pre>
+</div>
+<div
+id="proportion-of-inspections-with-critical-violations-by-borough-and-by-school-type"
+class="section level2">
+<h2>Proportion of inspections with critical violations by borough and by
+school type</h2>
+<ul>
+<li>shows borough’s monthly share of inspections with at least one
+critical violation</li>
+<li>looks like brooklyn has the largest proportion, with manhattan
+surpassing brooklyn near end of 2026</li>
+<li>private schools have a larger share of inspections with a critical
+violation than public schools almost every month</li>
+<li><strong>number of inspections per public vs private school, are some
+schools are inspected more often and that’s what causing the private
+school proportion with critical violation; if violation, then more
+repeat inspections (of those who have violations, how many months later
+was their next inspection)</strong></li>
+</ul>
+<pre class="r"><code>inspection_df |&gt; 
+  group_by(borough, month) |&gt; 
+  summarize(
+    n_inspections = n(),
+    n_critical = sum(has_critical),
+    proportion_critical = n_critical / n_inspections) |&gt;
+  ungroup() |&gt; 
+  mutate(borough = forcats::fct_reorder(borough, proportion_critical)) |&gt; 
+  ggplot(aes(x = month, y = proportion_critical, color = borough)) +
+  geom_point() + geom_line() + 
+  labs(
+    title = &quot;Proportion of Inspections with Critical Violation by Borough&quot;,
+    x = &quot;Month&quot;, y = &quot;Proportion with Critical Violation&quot;, 
+    color = &quot;Borough&quot;) </code></pre>
+<pre><code>## `summarise()` has regrouped the output.
+## ℹ Summaries were computed grouped by borough and month.
+## ℹ Output is grouped by borough.
+## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
+## ℹ Use `summarise(.by = c(borough, month))` for per-operation grouping
+##   (`?dplyr::dplyr_by`) instead.</code></pre>
+<p><img src="yuyi.temporal_trends_files/figure-html/unnamed-chunk-3-1.png" alt="" width="90%" /></p>
+<pre class="r"><code>inspection_df |&gt; 
+  group_by(school_sector, month) |&gt; 
+  summarize(
+    n_inspections = n(),
+    n_critical = sum(has_critical),
+    proportion_critical = n_critical / n_inspections) |&gt;
+  ungroup() |&gt; 
+  mutate(school_sector = forcats::fct_reorder(school_sector, proportion_critical)) |&gt;
+  ggplot(aes(x = month, y = proportion_critical, color = school_sector)) +
+  geom_point() + geom_line() + 
+  labs(
+    title = &quot;Proportion of Inspections with Critical Violation by School Sector&quot;,
+    x = &quot;Month&quot;, y = &quot;Proportion with Critical Violation&quot;, 
+    color = &quot;School Sector&quot;) </code></pre>
+<pre><code>## `summarise()` has regrouped the output.
+## ℹ Summaries were computed grouped by school_sector and month.
+## ℹ Output is grouped by school_sector.
+## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
+## ℹ Use `summarise(.by = c(school_sector, month))` for per-operation grouping
+##   (`?dplyr::dplyr_by`) instead.</code></pre>
+<p><img src="yuyi.temporal_trends_files/figure-html/unnamed-chunk-3-2.png" alt="" width="90%" /></p>
+</div>
+<div id="proportion-of-inspections-with-critical-violation-2025-vs-2026"
+class="section level2">
+<h2>Proportion of Inspections with Critical Violation (2025 vs
+2026)</h2>
+<ul>
+<li>scratch this table out</li>
+</ul>
+<pre class="r"><code>inspection_df |&gt; 
+  mutate(year = lubridate::floor_date(inspection_date, unit = &quot;year&quot;)) |&gt; 
+  group_by(borough, year) |&gt; 
+  summarize(
+    n_inspections = n(),
+    n_critical = sum(has_critical),
+    proportion_critical = n_critical / n_inspections) |&gt; 
+  select(borough, year, proportion_critical) |&gt; 
+  pivot_wider(
+    names_from = year,
+    values_from = proportion_critical) |&gt; 
+  knitr::kable(digits = 3)</code></pre>
+<pre><code>## `summarise()` has regrouped the output.
+## ℹ Summaries were computed grouped by borough and year.
+## ℹ Output is grouped by borough.
+## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
+## ℹ Use `summarise(.by = c(borough, year))` for per-operation grouping
+##   (`?dplyr::dplyr_by`) instead.</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">borough</th>
+<th align="right">2025-01-01</th>
+<th align="right">2026-01-01</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Bronx</td>
+<td align="right">0.277</td>
+<td align="right">0.285</td>
+</tr>
+<tr class="even">
+<td align="left">Brooklyn</td>
+<td align="right">0.438</td>
+<td align="right">0.370</td>
+</tr>
+<tr class="odd">
+<td align="left">Manhattan</td>
+<td align="right">0.381</td>
+<td align="right">0.373</td>
+</tr>
+<tr class="even">
+<td align="left">Queens</td>
+<td align="right">0.344</td>
+<td align="right">0.316</td>
+</tr>
+<tr class="odd">
+<td align="left">Staten Island</td>
+<td align="right">0.310</td>
+<td align="right">0.173</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="severity-over-time" class="section level2">
+<h2>severity over time</h2>
+<ul>
+<li>table: counts citations by severity level each year</li>
+<li>bar chart: shows this visually, but split into months instead of
+year</li>
+</ul>
+<pre class="r"><code>violations |&gt; 
+  drop_na(severity) |&gt; 
+  mutate(year = lubridate::floor_date(inspection_date, unit = &quot;year&quot;)) |&gt; 
+  group_by(year, severity) |&gt; 
+  summarize(n = n()) |&gt; 
+  pivot_wider(
+    names_from = severity, 
+    values_from = n) |&gt; 
+  knitr::kable()</code></pre>
+<pre><code>## `summarise()` has regrouped the output.
+## ℹ Summaries were computed grouped by year and severity.
+## ℹ Output is grouped by year.
+## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
+## ℹ Use `summarise(.by = c(year, severity))` for per-operation grouping
+##   (`?dplyr::dplyr_by`) instead.</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">year</th>
+<th align="right">AV</th>
+<th align="right">C</th>
+<th align="right">CH</th>
+<th align="right">CP</th>
+<th align="right">G</th>
+<th align="right">NV</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">2025-01-01</td>
+<td align="right">184</td>
+<td align="right">1691</td>
+<td align="right">449</td>
+<td align="right">120</td>
+<td align="right">3582</td>
+<td align="right">14</td>
+</tr>
+<tr class="even">
+<td align="left">2026-01-01</td>
+<td align="right">137</td>
+<td align="right">1227</td>
+<td align="right">406</td>
+<td align="right">141</td>
+<td align="right">3632</td>
+<td align="right">3</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="severity-by-month" class="section level2">
+<h2>severity by month</h2>
+<pre class="r"><code>violations |&gt; 
+  filter(!is.na(severity)) |&gt; 
+  mutate(month = lubridate::floor_date(inspection_date, unit = &quot;month&quot;)) |&gt; 
+  ggplot(aes(x = month, fill = severity)) + 
+  geom_bar()</code></pre>
+<p><img src="yuyi.temporal_trends_files/figure-html/unnamed-chunk-6-1.png" alt="" width="90%" /></p>
+</div>
+<div
+id="did-the-most-common-critical-violations-become-more-or-less-common-from-2025-to-2026"
+class="section level2">
+<h2>Did the most common critical violations become more or less common
+from 2025 to 2026?</h2>
+<ul>
+<li>top 5 most common critical codes and plotted against month</li>
+</ul>
+<pre class="r"><code>critical_df =
+  violations |&gt; 
+  filter(severity %in% c(&quot;C&quot;, &quot;CH&quot;, &quot;CP&quot;)) |&gt; 
+  count(violation_code, name = &quot;n_citations&quot;) |&gt; 
+  filter(min_rank(desc(n_citations)) &lt; 6)
+
+code_year_df =
+  violations |&gt; 
+  filter(violation_code %in% c(&quot;04L&quot;, &quot;02G&quot;, &quot;06C&quot;, &quot;04N&quot;, &quot;04A&quot;)) |&gt; 
+  mutate(year = lubridate::floor_date(inspection_date, unit = &quot;year&quot;)) |&gt; 
+  count(year, violation_code, name = &quot;n_citations&quot;)
+
+inspections_year_df = 
+  inspection_df |&gt; 
+  mutate(year = lubridate::floor_date(inspection_date, unit = &quot;year&quot;)) |&gt; 
+  count(year, name = &quot;n_inspections&quot;)
+
+code_rate_year_df = 
+  left_join(code_year_df, inspections_year_df, by = &quot;year&quot;)
+
+code_rate_year_df |&gt; 
+  mutate(proportion_cited = n_citations / n_inspections) |&gt; 
+  select(violation_code, year, proportion_cited) |&gt; 
+  pivot_wider(
+    names_from = year,
+    values_from = proportion_cited) |&gt; 
+  knitr::kable(digits = 3)</code></pre>
+<table>
+<thead>
+<tr class="header">
+<th align="left">violation_code</th>
+<th align="right">2025-01-01</th>
+<th align="right">2026-01-01</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">02G</td>
+<td align="right">0.061</td>
+<td align="right">0.059</td>
+</tr>
+<tr class="even">
+<td align="left">04A</td>
+<td align="right">0.045</td>
+<td align="right">0.035</td>
+</tr>
+<tr class="odd">
+<td align="left">04L</td>
+<td align="right">0.147</td>
+<td align="right">0.106</td>
+</tr>
+<tr class="even">
+<td align="left">04N</td>
+<td align="right">0.055</td>
+<td align="right">0.032</td>
+</tr>
+<tr class="odd">
+<td align="left">06C</td>
+<td align="right">0.062</td>
+<td align="right">0.058</td>
+</tr>
+</tbody>
+</table>
+<pre class="r"><code>code_month_df = 
+  violations |&gt; 
+  filter(violation_code %in% c(&quot;04L&quot;, &quot;02G&quot;, &quot;06C&quot;, &quot;04N&quot;, &quot;04A&quot;)) |&gt; 
+  mutate(month = lubridate::floor_date(inspection_date, unit = &quot;month&quot;)) |&gt; 
+  count(month, violation_code, name = &quot;n_citations&quot;)
+
+inspections_month_df = 
+  inspection_df |&gt; 
+  count(month, name = &quot;n_inspections&quot;)
+
+code_rate_month_df = 
+  left_join(code_month_df, inspections_month_df, by = &quot;month&quot;)
+
+code_rate_month_df |&gt; 
+  mutate(
+    proportion_cited = n_citations / n_inspections,
+    violation_code = fct_recode(
+    violation_code,
+    &quot;Mice (04L)&quot; = &quot;04L&quot;,
+    &quot;Cold food too warm (02G)&quot; = &quot;02G&quot;,
+    &quot;Food not protected (06C)&quot; = &quot;06C&quot;,
+    &quot;Flies or pests (04N)&quot; = &quot;04N&quot;,
+    &quot;No food protection certificate (04A)&quot; = &quot;04A&quot;)) |&gt; 
+  ggplot(aes(x = month, y = proportion_cited, color = violation_code)) +
+  geom_point() + geom_line() + 
+  labs(
+    title = &quot;Proportion of Inspections by Violation Code&quot;,
+    x = &quot;Month&quot;, y = &quot;Proportion of Inspections Citing Code&quot;, 
+    color = &quot;Violation&quot;) </code></pre>
+<p><img src="yuyi.temporal_trends_files/figure-html/unnamed-chunk-8-1.png" alt="" width="90%" /></p>
+</div>
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>
