@@ -5,6 +5,7 @@ output:
   html_document:
     toc: true
     toc_float: true
+    self_contained: true
 ---
 
 ```{r setup, include=FALSE}
@@ -122,7 +123,6 @@ We then counted distinct critical violation codes per visit to see whether the p
 The following map displays the number of violations recorded at each cafeteria across NYC. Each marker represents one unique cafeteria, with its color indicating the total violation count during our study period. Clicking a marker displays the cafeteria ID, borough, school type (private or public), number of violations, number of inspections, and most recent inspection date.
 
 ```{r}
-
 library(leaflet)
 source("clean_data.R")
 cafeteria_data = clean_cafeteria_data()
