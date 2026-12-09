@@ -20,6 +20,7 @@ inspection_df =
 - counts vary from 145 to 522 a month, with fewer inspections in late
   summer (also because november 2026 count data is not yet complete), so
   decided to use proportions
+- **write knit::knitr later**
 
 ``` r
 inspection_df |> 
@@ -49,6 +50,11 @@ inspection_df |>
   surpassing brooklyn near end of 2026
 - private schools have a larger share of inspections with a critical
   violation than public schools almost every month
+- **number of inspections per public vs private school, are some schools
+  are inspected more often and that’s what causing the private school
+  proportion with critical violation; if violation, then more repeat
+  inspections (of those who have violations, how many months later was
+  their next inspection)**
 
 ``` r
 inspection_df |> 
@@ -67,12 +73,18 @@ inspection_df |>
     color = "Borough") 
 ```
 
-    ## `summarise()` has regrouped the output.
-    ## ℹ Summaries were computed grouped by borough and month.
+    ## `summarise()` has regrouped the
+    ## output.
+    ## ℹ Summaries were computed grouped by
+    ##   borough and month.
     ## ℹ Output is grouped by borough.
-    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
-    ## ℹ Use `summarise(.by = c(borough, month))` for per-operation grouping
-    ##   (`?dplyr::dplyr_by`) instead.
+    ## ℹ Use `summarise(.groups =
+    ##   "drop_last")` to silence this
+    ##   message.
+    ## ℹ Use `summarise(.by = c(borough,
+    ##   month))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`)
+    ##   instead.
 
 <img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-3-1.png" alt="" width="90%" />
 
@@ -93,16 +105,25 @@ inspection_df |>
     color = "School Sector") 
 ```
 
-    ## `summarise()` has regrouped the output.
-    ## ℹ Summaries were computed grouped by school_sector and month.
-    ## ℹ Output is grouped by school_sector.
-    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
-    ## ℹ Use `summarise(.by = c(school_sector, month))` for per-operation grouping
+    ## `summarise()` has regrouped the
+    ## output.
+    ## ℹ Summaries were computed grouped by
+    ##   school_sector and month.
+    ## ℹ Output is grouped by
+    ##   school_sector.
+    ## ℹ Use `summarise(.groups =
+    ##   "drop_last")` to silence this
+    ##   message.
+    ## ℹ Use `summarise(.by =
+    ##   c(school_sector, month))` for
+    ##   per-operation grouping
     ##   (`?dplyr::dplyr_by`) instead.
 
 <img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-3-2.png" alt="" width="90%" />
 
 ## Proportion of Inspections with Critical Violation (2025 vs 2026)
+
+- scratch this table out
 
 ``` r
 inspection_df |> 
@@ -119,11 +140,16 @@ inspection_df |>
   knitr::kable(digits = 3)
 ```
 
-    ## `summarise()` has regrouped the output.
-    ## ℹ Summaries were computed grouped by borough and year.
+    ## `summarise()` has regrouped the
+    ## output.
+    ## ℹ Summaries were computed grouped by
+    ##   borough and year.
     ## ℹ Output is grouped by borough.
-    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
-    ## ℹ Use `summarise(.by = c(borough, year))` for per-operation grouping
+    ## ℹ Use `summarise(.groups =
+    ##   "drop_last")` to silence this
+    ##   message.
+    ## ℹ Use `summarise(.by = c(borough,
+    ##   year))` for per-operation grouping
     ##   (`?dplyr::dplyr_by`) instead.
 
 | borough       | 2025-01-01 | 2026-01-01 |
@@ -151,12 +177,18 @@ violations |>
   knitr::kable()
 ```
 
-    ## `summarise()` has regrouped the output.
-    ## ℹ Summaries were computed grouped by year and severity.
+    ## `summarise()` has regrouped the
+    ## output.
+    ## ℹ Summaries were computed grouped by
+    ##   year and severity.
     ## ℹ Output is grouped by year.
-    ## ℹ Use `summarise(.groups = "drop_last")` to silence this message.
-    ## ℹ Use `summarise(.by = c(year, severity))` for per-operation grouping
-    ##   (`?dplyr::dplyr_by`) instead.
+    ## ℹ Use `summarise(.groups =
+    ##   "drop_last")` to silence this
+    ##   message.
+    ## ℹ Use `summarise(.by = c(year,
+    ##   severity))` for per-operation
+    ##   grouping (`?dplyr::dplyr_by`)
+    ##   instead.
 
 | year       |  AV |    C |  CH |  CP |    G |  NV |
 |:-----------|----:|-----:|----:|----:|-----:|----:|
