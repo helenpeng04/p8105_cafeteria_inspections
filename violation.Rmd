@@ -6,6 +6,7 @@ output:
     toc_float: true
 ---
 
+In this section, we explore the most commonly cited critical violation codes, their definitions, and the frequency of co-occurrences between these codes. 
 ```{r setup, include=FALSE}
 library(tidyverse)
 library(broom)
@@ -44,17 +45,16 @@ analysis =
     !is.na(borough),
     !is.na(school_sector))
 ```
-## Top critical violation codes (Lin_statistical_analysis): 
+## Top 10 Critical Violation Codes: 
 
-- 04L has largest number of violations + descriptions cited critical violation codes
-- These are violation codes + severity; do we want to keep them together or separate*
+The top 10 critical violation codes are seen below: 
 
 ```{r top-critical-violations, echo=FALSE, fig.width=8, fig.height=5.5}
 critical_violations = violations |>
   filter(is_critical, !is.na(violation_code))
 
 critical_counts = critical_violations |>
-  count(violation_code, name = "n_citations") |>
+  count(violation_code, severity, name = "n_citations") |>
   arrange(desc(n_citations), violation_code)
 
 top10_critical = critical_counts |>
@@ -66,23 +66,30 @@ citation_counts = setNames(
 )
 ```
 
-## Top critical violation codes bar chart (Lin_statistical_analysis):
-
 ```{r echo = FALSE}
 top10_critical |>
   mutate(violation_code = fct_rev(fct_inorder(violation_code))) |>
-  ggplot(aes(x = n_citations, y = violation_code)) +
-  geom_col(fill = "#28658A", width = 0.75) +
+  ggplot(aes(x = n_citations, y = violation_code, fill = severity)) +
+  geom_col(width = 0.75) +
+  scale_fill_manual(name = "Severity Code",
+    values = c("C" = "#301934", "CH" = "#8B0000", "CP" = "#C76E00"),
+    labels = c("C" = "Critical", "CH" = "Public health hazard", "CP" = "Serious pre-permit")
+  ) +
   scale_x_continuous(labels = scales::label_comma()) +
   labs(
-    x = "Number of citations",
-    y = "Violation code"
+    title = "Top Ten Most Frequently Cited Critical Violations",
+    x = "Number of Citations",
+    y = "Violation Code"
   ) +
   theme_minimal() +
   theme(panel.grid.major.y = element_blank())
 ```
 
-## Descriptions cited critical violation codes (Lin_statistical_analysis):
+We see that code `04L` is the most frequently cited critical violation code occurring more than twice as frequently as the second most frequently cited critical violation code `02G`. Additionally, severity code `C` or Critical Codes comprised of the majority of the top ten most frequently cited critical violations.  
+
+In the section below, we display the definitions of each of the cited critical violation codes. 
+
+## Descriptions of Cited Critical Violation Codes:
 
 ```{r top10-violation-descriptions, echo=FALSE}
 violation_labels = critical_violations |>
