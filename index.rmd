@@ -152,10 +152,10 @@ We will explore more of these findings in greater depth throughout this project.
   <a href="https://helenpeng04.github.io/">Personal Website</a>
 </div>
   <div class="team-member">
-  <img src="" alt="Astrid Xu"
+  <img src="images/astrid.jpg" alt="Astrid Xu"
        style="width: 120px; height: 120px; object-fit: cover; border-radius: 50%; margin-bottom: 10px;">
   <h3>Astrid Xu</h3>
-  <a href="">Personal Website</a>
+  <a href="https://astrid-x-y.github.io/">Personal Website</a>
 </div>
   <div class="team-member">
   <img src="images/lin.jpg" alt="Lin Cao"
