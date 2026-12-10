@@ -45,7 +45,7 @@ analysis =
     !is.na(borough),
     !is.na(school_sector))
 ```
-## Top 10 Critical Violation Codes: 
+## Top 10 Critical Violation Codes 
 
 The top 10 critical violation codes are seen below: 
 
@@ -89,7 +89,9 @@ We see that code `04L` is the most frequently cited critical violation code occu
 
 In the section below, we display the definitions of each of the cited critical violation codes. 
 
-## Descriptions of Cited Critical Violation Codes:
+## Descriptions of Cited Codes
+
+The definitions of each of the cited top 10 critical violation codes are displayed within the following table: 
 
 ```{r top10-violation-descriptions, echo=FALSE}
 violation_labels = critical_violations |>
@@ -108,14 +110,14 @@ top10_critical |>
   )
 ```
 
-Evidence of mice or the presence of live mice (04L) was the most frequently cited critical violation, with `r scales::comma(citation_counts[["04L"]])` citations. It was cited more than twice as often as either cold food held above required temperatures (02G, `r scales::comma(citation_counts[["02G"]])` citations) or inadequate protection of food, supplies, or equipment from contamination (06C, `r scales::comma(citation_counts[["06C"]])` citations).
+In summary, evidence of mice or the presence of live mice (`04L`) was the most frequently cited critical violation, with `r scales::comma(citation_counts[["04L"]])` citations. As seen in the figure above, it was cited more than twice as often as either cold food held above required temperatures (`02G`, `r scales::comma(citation_counts[["02G"]])` citations) or inadequate protection of food, supplies, or equipment from contamination (`06C`, `r scales::comma(citation_counts[["06C"]])` citations).
 
-Other frequently cited violations involved flies or other nuisance pests (04N), live cockroaches (04M), and hot food held below the required temperature (02B). Together, these findings show that pest activity and improper holding temperatures appeared repeatedly among the most frequently cited critical violations. Since a cafeteria can be inspected and cited more than once, the counts describe how often violations were recorded during the study period.
+Other frequently cited violations involved flies or other nuisance pests `04N`, live cockroaches `04M`, and hot food held below the required temperature `02B`. Together, these findings show that pest activity and improper holding temperatures appeared repeatedly among the most frequently cited critical violations. Since a cafeteria can be inspected and cited more than once, the counts describe how often violations were recorded during the study period.
 
-## Co-occurrence of critical violations (Astrid_statistical analysis): overlapping and dependency between critical violations
+## Co-occurrence of Critical Violations
 
-Analyzed question: Co-occurrence Analysis of Critical Violations.
-I was really interested in like "if a cafeteria has a mouse problem, would it also be more likely to have cockroaches? Or no effect?", so I did this co-occurrence overlapping analysis.
+Beyond identifying the most common individual critical violations, we were interested in whether different food safety problems tended to occur together. For example, if a cafeteria has a mouse problem, would it also be more likely to have cockroaches or other pest-related problems? We therefore conducted a co-occurrence analysis of the ten most frequently cited critical violations types and generated a heatmap displaying these relationships. 
+
 ```{r}
 # Lin's code: 
 critical_violations = violations |>
@@ -152,8 +154,6 @@ occurrence =
     )
   )
 ```
-
-## Co-occurence of critical violations heatmap (Astrid_statistical_analysi.Rmd)
 
 ```{r}
 # Rename for visualization
@@ -192,7 +192,7 @@ occurrence_long =
   filter(violation_1 != violation_2)
 
 # Heatmap
-# I knew this type of plot it's called Co-occurrence Heatmap, but damn I forgot how to write the code. Following codes are referenced from https://r-graph-gallery.com/79-levelplot-with-ggplot2.
+# Following codes are referenced from https://r-graph-gallery.com/79-levelplot-with-ggplot2.
 ggplot(
   occurrence_long,
   aes(x = violation_1, y = violation_2, fill = frequency)
@@ -214,7 +214,6 @@ ggplot(
     panel.grid = element_blank(),
     axis.text.x = element_text(angle = 45, hjust = 1)
   )
-
-# This is exactly the pattern I wanted to show, but the plot itself doesn't look very good...NVM I don't really know how to make it look better. Readable!
 ```
-Mice appear to co-occur frequently with several other critical violations, especially flies and other pests (111), contamination protection problems (104), and improper cold food temperatures (98).
+
+Mice frequently co-occurred with several other critical violations, especially flies and other pests (111 inspections), inadequate contamination protection (104 inspections), and improper cold food temperatures (98 inspections). Another interesting finding was that hot and cold food temperature violations occurred together in 47 inspections, potentially reflecting broader problems with food temperature management. These patterns suggest that food safety problems may not always occur in isolation. Cafeterias with inadequate overall sanitation and food safety management may experience multiple problems simultaneously. But since mice were also the most common individual violation, their high co-occurrence frequencies may partially reflect their high overall frequency rather than stronger associations with other violation types.
