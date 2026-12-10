@@ -95,7 +95,6 @@ cafeteria_summary  |>
 
 ```
 
-We will explore more of these findings in greater depth throughout this project. 
 
 ## Two-Minute Screencast
 

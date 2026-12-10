@@ -227,7 +227,6 @@ inspections = cafeteria_data[["inspections"]] |>
       TRUE ~ "Private")) |> 
   select(-site_type)
 
-
 inspection_frequency =
   inspections |>
   group_by(cafeteria_id, borough) |>
@@ -260,7 +259,6 @@ knitr::kable(
   align = c("l", "c", "c")
 )
 ```
-
 
 We also compared inspection frequency between public and private cafeterias. Public cafeterias averaged 3.69 visits, compared with 3.07 for private cafeterias. Wilcoxon rank-sum test found a difference between the two sectors ($W$ = 349,597, $p$ < 0.001). In practical terms, the difference in means was 0.62 visits per cafeteria over the study period. Because public cafeterias averaged more visits, we also checked whether the public-private difference in critical violations persisted among cafeterias with the same number of visits. We report those results under **Additional analysis**.
 

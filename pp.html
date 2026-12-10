@@ -643,22 +643,14 @@ four inspections).</p>
 class="section level2">
 <h2>How often were Public and Private Cafeterias Inspected?</h2>
 <p>Focusing in more on how often public and private cafeterias were
-inspected, we generate a boxplot below that displays the number of
-inspections by category.</p>
-<p><img src="pp_files/figure-html/unnamed-chunk-3-1.png" alt="" width="672" /></p>
-<p>Private cafeterias had a median number inspection of three while
-public cafeterias had a median inspections of four.</p>
-<p>A Wilcox rank-sum test was performed to determine if the number of
-inspections per cafeteria differs significantly.</p>
-<pre><code>## 
-##  Wilcoxon rank sum test with continuity correction
-## 
-## data:  n_inspections by school_type
-## W = 349597, p-value &lt; 2.2e-16
-## alternative hypothesis: true location shift is not equal to 0</code></pre>
-<p>Based on these results, we reject the null hypothesis and the number
-of inspections appears to be significantly different by permit type
-(p&lt;0.001) albeit small in magnitude.</p>
+inspected, a Wilcox rank-sum test was performed to determine if the
+number of inspections per cafeteria differs significantly (<span
+class="math inline">\(W\)</span> = 349,597, <span
+class="math inline">\(p\)</span> &lt; 0.001).</p>
+<p>Based on these results, we reject the null hypothesis and conclude
+that the number of inspections per cafeteria differs significantly
+between public and private cafeterias. However, the magnitude of this
+difference is relatively small.</p>
 <table>
 <caption>Inspections per cafeteria by school type</caption>
 <thead>
@@ -684,8 +676,8 @@ of inspections appears to be significantly different by permit type
 </tr>
 </tbody>
 </table>
-<p>We see that the mean number of inspections per private cafeteria was
-3.07 and 3.69 per public cafeteria.</p>
+<p>On average, private cafeterias received 3.07 inspections, compared to
+3.69 inspections per public cafeteria.</p>
 </div>
 
 
