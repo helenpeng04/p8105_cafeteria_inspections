@@ -200,6 +200,6 @@ code_rate_month_df |>
     color = "Violation") 
 ```
 
-From this figure, we see that `04L` decreased over time generally. However, the other four violations remained relatively stable over the study period. 
+From this figure, we see that `04L` "Evidence of mice or live mice in establishment's food or non-food areas" decreased over the study period. However, the other four violations remained relatively stable over the study period. 
 
 
