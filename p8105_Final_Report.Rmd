@@ -17,7 +17,7 @@ inspections = cafeteria_data$inspections
 
 ## Motivation
 
-Students and families rely on school cafeterias for breakfast and lunch, but they rarely see how that food is stored, handled, or prepared. Food safety inspections can identify problems such as unsafe holding temperatures, inadequate handwashing facilities, or signs of pests before they lead to illness. Knowing which violations are most common can help schools identify where to focus their food safety efforts. We will use 2025-2026 NYC public school cafeteria inspection records to examine which critical violations were cited most often and how the proportion of inspections with at least one critical violation varied across boroughs.
+Students and families rely on school cafeterias for breakfast and lunch, but they rarely see how that food is stored, handled, or prepared. Food safety inspections can identify problems such as unsafe holding temperatures, inadequate handwashing facilities, or signs of pests before they lead to illness. Knowing which violations are most common can help schools identify where to focus their food safety efforts. We analyzed 2025-2026 NYC public and private school cafeteria inspections to identify the most frequently cited critical violations and examine how inspection findings varied by borough, school sector, and month.
 
 ## Related work
 
@@ -118,13 +118,19 @@ top10_critical |>
     caption = "Descriptions of the ten most frequently cited critical violation codes."
   )
 ```
-Evidence of mice or the presence of live mice (04L) was the most frequently cited critical violation across public and private school cafeterias, with 1,006 citations. Cold food held above the required temperature (02G) and inadequate protection from contamination (06C) tied for second, with 476 citations each. Other frequently cited violations involved flies, cockroaches, and hot food held below the required temperature.
+Evidence of mice or live mice (04L) was the most frequently cited critical violation across public and private school cafeterias, with 1,006 citations. Cold food held above the required temperature (02G) and inadequate protection from contamination (06C) tied for second, with 476 citations each. Other frequently cited violations involved flies, cockroaches, and hot food held below the required temperature.
 
-We also examined which critical violations were cited together during the same visit. Among the most common pairs, evidence of mice appeared with flies or other nuisance pests in 111 inspections, inadequate protection from contamination in 104, and improper cold holding temperatures in 98. These counts describe how often the citations appeared together. Public and private cafeteria inspections Inspectors cited at least one critical violation in 51.6% of private cafeteria inspections and 27.5% of public cafeteria inspections. The percentage varied across private permit categories. It was 56.7% for nonprofit cafeterias, 54.5% for for-profit cafeterias, and 25.9% for cafeterias in the private category without a profit designation.
+Mouse-related citations were part of several of the most common pairs of critical violations. They appeared during the same visit as citations for flies or other nuisance pests in 111 inspections, inadequate protection from contamination in 104, and improper cold holding temperatures in 98.
 
-The percentage was higher in private cafeteria inspections in all five boroughs. The gap ranged from 15.3 percentage points in the Bronx to 30.5 in Staten Island. Brooklyn had a similarly large gap of 30.0 percentage points. Staten Island’s estimate was based on 86 private inspections, compared with 1,073 in Brooklyn.
+### Public and private cafeteria inspections
 
-We then counted distinct critical violation codes per visit to see whether the public–private difference extended to inspections with multiple critical citations. We grouped inspections into zero, one, two, or three or more critical violations. Inspectors cited two or more in 21.4% of private inspections and 6.3% of public inspections.
+Inspectors cited at least one critical violation in 51.6% of private cafeteria inspections and 27.5% of public cafeteria inspections. Among private permit categories, the percentage was 56.7% for nonprofit cafeterias, 54.5% for for-profit cafeterias, and 25.9% for private cafeterias without a profit designation.
+
+The percentage was higher in private cafeteria inspections in all five boroughs. The gap ranged from 15.3 percentage points in the Bronx to 30.5 in Staten Island. Brooklyn had a similarly large gap of 30.0 percentage points, based on 1,073 private inspections compared with 86 in Staten Island.
+
+![Percentage of public and private cafeteria inspections with at least one critical violation, by borough.](borough_school_comparison_hyder_files/figure-gfm/borough-sector-plot-1.png)
+
+To see whether the difference extended to visits with multiple critical violations, we counted distinct critical violation codes per visit and grouped inspections into zero, one, two, or three or more. Inspectors cited two or more distinct critical violations in 21.4% of private inspections and 6.3% of public inspections.
 
 ### Geographic distribution of cafeterias and violations
 
