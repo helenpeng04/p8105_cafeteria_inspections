@@ -122,9 +122,9 @@ inspection_df |>
     color = "School Sector") 
 ```
 
-## Top Five proportion of critical violation codes plotted over time by month graph (Yuyi_temporal_trends)
+## Top Five Proportion of Critical Violation Codes Over Time
 
-We then determined whether the top five most common proportion of critical violation codes varied over time. The top five most common proportions critical violation codes were tabulated first.  
+We then determined whether the top five most common proportion of critical violation codes varied over time. The top five most common proportions of critical violation codes were tabulated first and compared in 2025 versus 2026.  
 
 ```{r echo=FALSE}
 critical_df =
@@ -165,7 +165,9 @@ code_rate_year_df |>
 
 We see that comparing 2026 to 2025, the greatest decrease was in code `04L`: "Evidence of mice or live mice in establishment's food or non-food areas."
 
-```{r}
+We then displayed these top five proportions with more granularity over time using the following chart: 
+
+```{r echo=FALSE, fig.width = 10}
 code_month_df = 
   violations |> 
   filter(violation_code %in% c("04L", "02G", "06C", "04N", "04A")) |> 
@@ -191,13 +193,13 @@ code_rate_month_df |>
     "No food protection certificate (04A)" = "04A")) |> 
   ggplot(aes(x = month, y = proportion_cited, color = violation_code)) +
   geom_point() + geom_line() + 
+  guides(color = guide_legend(nrow = 2)) +
   labs(
     title = "Proportion of Inspections by Violation Code",
     x = "Month", y = "Proportion of Inspections Citing Code", 
     color = "Violation") 
 ```
 
+From this figure, we see that `04L` decreased over time generally. However, the other four violations remained relatively stable over the study period. 
 
-- Did the most common critical violations become more or less common from 2025 to 2026? 
-- top 5 most common critical codes and plotted against month
 

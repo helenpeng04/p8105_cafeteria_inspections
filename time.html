@@ -471,14 +471,13 @@ was their next inspection)</strong></li>
 ##   (`?dplyr::dplyr_by`) instead.</code></pre>
 <p><img src="time_files/figure-html/unnamed-chunk-3-2.png" alt="" width="90%" /></p>
 </div>
-<div
-id="top-five-proportion-of-critical-violation-codes-plotted-over-time-by-month-graph-yuyi_temporal_trends"
+<div id="top-five-proportion-of-critical-violation-codes-over-time"
 class="section level2">
-<h2>Top Five proportion of critical violation codes plotted over time by
-month graph (Yuyi_temporal_trends)</h2>
+<h2>Top Five Proportion of Critical Violation Codes Over Time</h2>
 <p>We then determined whether the top five most common proportion of
 critical violation codes varied over time. The top five most common
-proportions critical violation codes were tabulated first.</p>
+proportions of critical violation codes were tabulated first and
+compared in 2025 versus 2026.</p>
 <table>
 <caption>Percentage of inspections citing each of the five most common
 critical violations, by year</caption>
@@ -520,41 +519,12 @@ critical violations, by year</caption>
 <p>We see that comparing 2026 to 2025, the greatest decrease was in code
 <code>04L</code>: “Evidence of mice or live mice in establishment’s food
 or non-food areas.”</p>
-<pre class="r"><code>code_month_df = 
-  violations |&gt; 
-  filter(violation_code %in% c(&quot;04L&quot;, &quot;02G&quot;, &quot;06C&quot;, &quot;04N&quot;, &quot;04A&quot;)) |&gt; 
-  mutate(month = lubridate::floor_date(inspection_date, unit = &quot;month&quot;)) |&gt; 
-  count(month, violation_code, name = &quot;n_citations&quot;)
-
-inspections_month_df = 
-  inspection_df |&gt; 
-  count(month, name = &quot;n_inspections&quot;)
-
-code_rate_month_df = 
-  left_join(code_month_df, inspections_month_df, by = &quot;month&quot;)
-
-code_rate_month_df |&gt; 
-  mutate(
-    proportion_cited = n_citations / n_inspections,
-    violation_code = fct_recode(
-    violation_code,
-    &quot;Mice (04L)&quot; = &quot;04L&quot;,
-    &quot;Cold food too warm (02G)&quot; = &quot;02G&quot;,
-    &quot;Food not protected (06C)&quot; = &quot;06C&quot;,
-    &quot;Flies or pests (04N)&quot; = &quot;04N&quot;,
-    &quot;No food protection certificate (04A)&quot; = &quot;04A&quot;)) |&gt; 
-  ggplot(aes(x = month, y = proportion_cited, color = violation_code)) +
-  geom_point() + geom_line() + 
-  labs(
-    title = &quot;Proportion of Inspections by Violation Code&quot;,
-    x = &quot;Month&quot;, y = &quot;Proportion of Inspections Citing Code&quot;, 
-    color = &quot;Violation&quot;) </code></pre>
+<p>We then displayed these top five proportions with more granularity
+over time using the following chart:</p>
 <p><img src="time_files/figure-html/unnamed-chunk-5-1.png" alt="" width="90%" /></p>
-<ul>
-<li>Did the most common critical violations become more or less common
-from 2025 to 2026?</li>
-<li>top 5 most common critical codes and plotted against month</li>
-</ul>
+<p>From this figure, we see that <code>04L</code> decreased over time
+generally. However, the other four violations remained relatively stable
+over the study period.</p>
 </div>
 
 
