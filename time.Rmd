@@ -127,23 +127,28 @@ inspection_df |>
     color = "School Sector") 
 ```
 
-Overall, private schools had the largest proportion of inspections with critical violations and that remained true for the majority of the study period. This was reversed in July 2025 where public schools were seen to have a slightly higher proportion of inspections with critical violations. 
+Overall, private schools had the largest proportion of inspections with critical violations and that remained true for the majority of the study period. This was reversed in July 2025 where private schools were seen to have a lower proportion of inspections with critical violations. 
 
 To interrogate this apparent difference further knowing that there is notable variation in month to month total inspections from the first analysis on this page, we plotted the number of inspections by sector over time. 
 
 ```{r echo=FALSE, message=FALSE}
 inspection_df |> 
   count(school_sector, month, name = "n_inspections") |> 
+  mutate(school_sector = factor(school_sector, levels = c("Public", "Private"))) |> 
   ggplot(aes(x = month, y = n_inspections, color = school_sector)) +
   geom_point() +
   geom_line() +
-  scale_x_date(date_labels = "%b %Y", date_breaks = "3 months")
+  scale_x_date(date_labels = "%b %Y", date_breaks = "3 months") +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1)) +
+  labs(
+    title = "Number of Inspections per Month by School Sector",
+    x = "Month",
+    y = "Number of inspections",
+    color = "School Sector"
+  )
 ```
 
-- shows borough's monthly share of inspections with at least one critical violation
-- looks like brooklyn has the largest proportion, with manhattan surpassing brooklyn near end of 2026
-- private schools have a larger share of inspections with a critical violation than public schools almost every month
-- **number of inspections per public vs private school, are some schools are inspected more often and that's what causing the private school proportion with critical violation; if violation, then more repeat inspections (of those who have violations, how many months later was their next inspection)**
+We see that in July 2025 (and August 2025), the number of inspections was low in the private sector compared to other methods. This may explain why the proportion of inspections with a critical violation was also low during July 2025. If you're not inspecting, you will not find violations. 
 
 ## Top Five Proportion of Critical Violation Codes Over Time
 
