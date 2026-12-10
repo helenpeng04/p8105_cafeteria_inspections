@@ -21,7 +21,7 @@ The study period contained 14,214 raw rows. Because a single visit can produce s
 
 We counted a visit as having no citations when every row for that visit had a blank violation code. For 45 inspections with both a blank-code row and a coded citation, we retained the visit and counted its coded citations. Visits with no citations stayed in the denominator for inspection-level percentages.
 
-The code used to clean our data is can be seen below:
+The code used to clean our data can be seen below:
 
 <details>
 <summary>View the cleaning code (`clean_data.R`)</summary>
