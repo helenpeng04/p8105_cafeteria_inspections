@@ -149,7 +149,7 @@ cafeteria_summary =
   distinct(cafeteria_id, .keep_all = TRUE) 
 
 pal = leaflet::colorBin(
-  palette = c("#737373", "#0072B2", "#009E73", "#D55E00", "#8E3B8F"),
+  palette = viridis::viridis(5),
   domain = cafeteria_summary$n_violations,
   bins = c(0, 1, 3, 6, 11, Inf),
   right = FALSE
