@@ -6,7 +6,7 @@ output:
     toc_float: true
 ---
 
-In this section, temporal trends of critical violations are explored by various groupings including borough, school sector, and frequency.
+In this section, temporal trends of inspections and critical violations per inspections proportions are explored by various groupings including borough, school sector, and frequency.
 
 ```{r setup, include=FALSE}
 library(tidyverse)
@@ -41,7 +41,7 @@ inspection_df =
       TRUE ~ "Private"))
 ```
 
-## Inspections Per Month (Yuyi_temporal_trends)
+## Trends in Inspections Per Month
 
 First, we determine the number of inspections per month and display the 10 months with the highest counts. 
 
@@ -83,7 +83,7 @@ We see that in the late summer (August, September) there are fewer inspections.
 
 Given that the number of inspections varied over time and we had incomplete data for November 2026, we decided to use the proportion of inspections with critical violations moving forward. 
 
-## Proportion of inspections with critical violations by borough and by school type (Yuyi_temporal_trends)
+## Proportion of Inspections with Critical Violations by Borough and School Type
 
 - shows borough's monthly share of inspections with at least one critical violation
 - looks like brooklyn has the largest proportion, with manhattan surpassing brooklyn near end of 2026
