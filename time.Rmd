@@ -43,11 +43,14 @@ inspection_df =
 
 ## Inspections Per Month (Yuyi_temporal_trends)
 
-First, we determine the number of inspections per month. 
+First, we determine the number of inspections per month and display the 10 months with the highest counts. 
 
-```{r}
-inspection_df |> 
-  count(month, name = "n_inspections") |>
+```{r echo=FALSE}
+monthly_counts = 
+  inspection_df |> 
+  count(month, name = "n_inspections") 
+
+monthly_counts |>   
   slice_max(n_inspections, n = 10) |> 
   mutate(month = format(month, "%B %Y")) |> 
   knitr::kable(
@@ -55,6 +58,25 @@ inspection_df |>
     caption = "Ten months with the most inspections"
   )
 ```
+
+Monthly inspection counts ranged from `r min(monthly_counts$n_inspections)` to `r max(monthly_counts$n_inspections)` inspections.
+
+We then determined the temporal trends in inspections over the study period as follows:
+
+```{r echo=FALSE}
+monthly_counts |>
+  ggplot(aes(x = month, y = n_inspections)) +
+  geom_point() +
+  geom_line() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "3 months") +
+  labs(
+    title = "Number of Inspections per Month",
+    x = "Month",
+    y = "Number of inspections"
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+
 
 
 - counts vary from 145 to 522 a month, with fewer inspections in late summer (also because november 2026 count data is not yet complete), so decided to use proportions

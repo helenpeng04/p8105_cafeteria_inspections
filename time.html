@@ -372,15 +372,8 @@ frequency.</p>
 <div id="inspections-per-month-yuyi_temporal_trends"
 class="section level2">
 <h2>Inspections Per Month (Yuyi_temporal_trends)</h2>
-<p>First, we determine the number of inspections per month.</p>
-<pre class="r"><code>inspection_df |&gt; 
-  count(month, name = &quot;n_inspections&quot;) |&gt;
-  slice_max(n_inspections, n = 10) |&gt; 
-  mutate(month = format(month, &quot;%B %Y&quot;)) |&gt; 
-  knitr::kable(
-    col.names = c(&quot;Month&quot;, &quot;Inspections&quot;),
-    caption = &quot;Ten months with the most inspections&quot;
-  )</code></pre>
+<p>First, we determine the number of inspections per month and display
+the 10 months with the highest counts.</p>
 <table>
 <caption>Ten months with the most inspections</caption>
 <thead>
@@ -432,6 +425,10 @@ class="section level2">
 </tr>
 </tbody>
 </table>
+<p>Monthly inspection counts ranged from 145 to 522 inspections.</p>
+<p>We then determined the temporal trends in inspections over the study
+period as follows:</p>
+<p><img src="time_files/figure-html/unnamed-chunk-2-1.png" alt="" width="90%" /></p>
 <ul>
 <li>counts vary from 145 to 522 a month, with fewer inspections in late
 summer (also because november 2026 count data is not yet complete), so
@@ -474,17 +471,10 @@ was their next inspection)</strong></li>
 <pre><code>## `summarise()` has regrouped the output.
 ## ℹ Summaries were computed grouped by borough and month.
 ## ℹ Output is grouped by borough.
-<<<<<<< HEAD
 ## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
 ## ℹ Use `summarise(.by = c(borough, month))` for per-operation grouping
 ##   (`?dplyr::dplyr_by`) instead.</code></pre>
-=======
-## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this
-##   message.
-## ℹ Use `summarise(.by = c(borough, month))` for per-operation
-##   grouping (`?dplyr::dplyr_by`) instead.</code></pre>
->>>>>>> 50a3647d1b98d3659f6e7208dcb58dbf2f7a11c9
-<p><img src="time_files/figure-html/unnamed-chunk-2-1.png" alt="" width="90%" /></p>
+<p><img src="time_files/figure-html/unnamed-chunk-3-1.png" alt="" width="90%" /></p>
 <pre class="r"><code>inspection_df |&gt; 
   group_by(school_sector, month) |&gt; 
   summarize(
@@ -505,7 +495,7 @@ was their next inspection)</strong></li>
 ## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
 ## ℹ Use `summarise(.by = c(school_sector, month))` for per-operation grouping
 ##   (`?dplyr::dplyr_by`) instead.</code></pre>
-<p><img src="time_files/figure-html/unnamed-chunk-2-2.png" alt="" width="90%" /></p>
+<p><img src="time_files/figure-html/unnamed-chunk-3-2.png" alt="" width="90%" /></p>
 </div>
 <div
 id="top-5-proportion-of-violation-codes-plotted-over-time-by-month-graph-yuyi_temporal_trends"
@@ -609,7 +599,7 @@ code_rate_month_df |&gt;
     title = &quot;Proportion of Inspections by Violation Code&quot;,
     x = &quot;Month&quot;, y = &quot;Proportion of Inspections Citing Code&quot;, 
     color = &quot;Violation&quot;) </code></pre>
-<p><img src="time_files/figure-html/unnamed-chunk-4-1.png" alt="" width="90%" /></p>
+<p><img src="time_files/figure-html/unnamed-chunk-5-1.png" alt="" width="90%" /></p>
 </div>
 
 
