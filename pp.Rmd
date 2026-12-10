@@ -425,9 +425,9 @@ logistic_4_inspections |>
 
 Even when comparing cafeterias with the same number of inspections, private school cafeterias still had significantly higher odds of critical violations (OR = 3.02 for three inspections and OR = 2.66 for four inspections).
 
-## Map (Helen_maps): 
+## How often were Public and Private Cafeterias Inspected?  
 
-- critical violation rates public vs private
+Focusing in more on how often public and private cafeterias were inspected, we generate a boxplot below that displays the number of inspections by category. 
 
 ```{r}
 inspections = 
@@ -448,25 +448,39 @@ ggplot(inspection_frequency_school,
        aes(x = school_type, y = n_inspections)) +
   geom_boxplot() +
   labs(
+    title = "Inspections per Cafeteria by School Type",
     x = "School Type",
     y = "Number of inspections per cafeteria"
   )
+```
 
+Private cafeterias had a median number inspection of three while public cafeterias had a median inspections of four. 
+
+A Wilcox rank-sum test was performed to determine if the number of inspections per cafeteria differs significantly. 
+```{r}
 wilcox.test(
   n_inspections ~ school_type,
   data = inspection_frequency_school
 )
+```
 
+Based on these results, we reject the null hypothesis and the number of inspections appears to be significantly different by permit type (p<0.001) albeit small in magnitude. 
+
+```{r}
 inspections |>
   group_by(school_type) |>
   summarize(
     n_schools = n_distinct(cafeteria_id),
     n_inspections = n(),
     avg_inspections_per_school = n_inspections / n_schools
+  ) |> 
+  knitr::kable(
+    digits = 2,
+    col.names = c("School type", "Cafeterias", "Inspections", "Mean Inspections per cafeteria"),
+    caption = "Inspections per cafeteria by school type"
   )
 ```
 
-
-
+We see that the mean number of inspections per private cafeteria was 3.07 and 3.69 per public cafeteria. 
 
 
