@@ -145,18 +145,11 @@ borough_boundaries |>
   )
 ```
 
-Interacting with boroughs on this map displays the number of inspections and critical violation rate. Brooklyn had the highest number of inspections and the highest critical violation rate. 
-
-- critical violation rates by borough
-- A borough-level map, shading each borough according to its proportion of inspections with critical violations.
-- Does the number of inspections correlate with less critical violations?
+Interacting with boroughs on this map displays the number of inspections and critical violation rate. Brooklyn had the highest number of inspections and the highest critical violation rate. Although with only five boroughs, we did further explore a relationship between number of inspections and critical violatoin rate at the borough level. 
 
 ## Critical Violations by Borough and Public vs Private School Cafeteria 
 
-
-
-- inspections with at least 1 critical n/N
-- Private inspections make up a higher % of Brooklyn’s and Manhattan's inspections, so part of the difference between boroughs reflects school type.
+Next, we identified if the percent of critical violations varied by school type within each borough. Frequencies were calculated as inspections with at least one critical violation divided by the total number of inspections within that group.  
 
 ```{r borough-sector-table}
 borough_sector =
@@ -232,7 +225,7 @@ borough_sector |>
       "No critical violation" = bar_gray
     )
   ) +
-  labs(x = NULL, y = "Percentage of inspections", fill = NULL) +
+  labs(title = "Inspections with a Critical Violation by Borough and School Sector", x = NULL, y = "Percentage of inspections", fill = NULL) +
   chart_theme +
   theme(
     panel.grid.major.x = element_blank(),
@@ -240,14 +233,11 @@ borough_sector |>
   )
 ```
 
-In all five boroughs, critical violations were cited in a higher share of private than public school cafeteria inspections. The gap ranged from `r sprintf("%.1f", pull(bronx,gap))` percentage points in the Bronx to `r sprintf("%.1f", pull(staten_island,gap))` in Staten Island, with Brooklyn close behind at `r sprintf("%.1f", pull(brooklyn,gap))`. Staten Island had `r scales::comma(pull(staten_island,n_inspections_Private))` private cafeteria inspections, compared with `r scales::comma(pull(brooklyn,n_inspections_Private))` in Brooklyn. Because the analysis counts inspection visits, cafeterias inspected more often contribute more to these percentages.
+In all five boroughs, critical violations were cited in a higher share of private than public school cafeteria inspections. The gap ranged from `r sprintf("%.1f", pull(bronx,gap))` percentage points in the Bronx to `r sprintf("%.1f", pull(staten_island,gap))` in Staten Island, with Brooklyn close behind at `r sprintf("%.1f", pull(brooklyn,gap))`. Staten Island had `r scales::comma(pull(staten_island,n_inspections_Private))` private cafeteria inspections, compared with `r scales::comma(pull(brooklyn,n_inspections_Private))` in Brooklyn. Because the analysis counts inspection visits, cafeterias inspected more often contribute more to these percentages. In addition, private inspections make up a higher percent of Brooklyn’s and Manhattan's inspections, so part of the difference between boroughs reflects school type.
 
+## Common Critical Violations by Borough and School Sector 
 
-## Side-by-side bar charts (Astrid_statistical analysis): 
-
-- group comparisons (by borough and school type) of violation counts and types 
-- Analyze Question: Group comparisons (by borough and school type) of violation counts and types.
-Side-by-side bar charts
+For each borough and school sector, we calculated the percentage of inspections that cited each of the ten most frequently cited critical violations. One inspection can count contribute to more than one violation type if multiple were found during that inspection. 
 
 ```{r, include=FALSE}
 # Lin's code: 
@@ -342,9 +332,11 @@ violation_comparison |>
 
 We found that private school cafeterias had higher percentages of inspections with most types of critical violations across all five boroughs, particularly those related to food temperature, contamination protection, and food contact surface sanitation. And there are some interesting exceptions, like mouse-related violations were more common in public school cafeterias in the Bronx, while cockroach-related violations were more common in public school cafeterias in Queens. We also observed some borough-specific patterns, such as relatively frequent wiping cloth storage violations in private schools on Staten Island and missing food safety certificates in private schools in Queens.
 
-## Welch anova test + table (Lin_statistical_analysis): 
+## Mean Violation Counts Across Boroughs 
 
-- does the mean number of violations per inspection, averaged first within each cafeteria, differ across the five boroughs?
+Next, we determined if the mean number of violations per inspection, averaged first within each cafeteria, differs across the five boroughs?
+
+Previously, we focused on the top 10 critical violations. We are now focused on all violations for this analysis. Each cafeteria's violation count was averaged across its inspections.  Since we are comparing five groups (five boroughs), we used the ANOVA test. We chose Welch's ANOVA specifically since it does not assume equal variance among groups. This is important since each borough had different numbers of cafeterias. 
 
 ```{r}
 inspections = cafeteria_data$inspections
