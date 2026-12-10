@@ -6,6 +6,8 @@ output:
     toc_float: true
 ---
 
+Here we explore the differences in citations by public and private permit type. Additionally, we identify if private cafeterias are more likely to have critical violations if that is related to being inspected at a different frequency compared to public permit cafeterias. 
+
 ```{r setup, include=FALSE}
 library(tidyverse)
 library(broom)
@@ -67,9 +69,16 @@ analysis =
     !is.na(school_sector))
 ```
 
-## Critical violation by cafeteria permit type bar chart (Hyder_borough_school _comparison): 
+## Critical Violation by Cafeteria Permit Type
 
-- private (nonprofit, for-profit), public, private, profit status unspecified
+As we noted previously, cafeteria permits are categorized as follows:
+
+* Public 
+* Private - For Profit 
+* Private - Not-for-Profit
+* Private - Status Unspecified
+
+First, we determined the number of inspections with at least one critical violation among each of these permit categories:
 
 ```{r citywide-comparison, fig.width=9, fig.height=3.8}
 citywide_type =
@@ -136,9 +145,9 @@ citywide_type |>
 
 Across the three private permit categories, at least one critical violation was cited in `r fmt_pct(pull(private_citywide,proportion_critical))` of inspections (`r scales::comma(pull(private_citywide,n_critical))` of `r scales::comma(pull(private_citywide,n_inspections))`), compared with `r fmt_pct(pull(public_citywide,proportion_critical))` of public school cafeteria inspections (`r scales::comma(pull(public_citywide,n_critical))` of `r scales::comma(pull(public_citywide,n_inspections))`). Across the private categories, the share ranged from `r fmt_pct(permit_pct[["Private, profit status unspecified"]])` among cafeterias with unspecified profit status to `r fmt_pct(permit_pct[["Private, nonprofit"]])` among nonprofit cafeterias.
 
-## Bar chart (Hyder_borough_school_comparison): 
+## Critical Violations per Inspection 
 
-- how many critical inspections were cited per inspection (public vs private)
+Grouping the permit categories into public vs private, we then determined how many critical violations were cited per inspection.
 
 ```{r critical-count-by-sector, fig.width=7, fig.height=4.5}
 critical_counts =
@@ -213,9 +222,17 @@ critical_burden |>
 
 Inspectors cited two or more critical violations in `r fmt_pct(multiple_pct[["Public"]])` of public cafeteria inspections and `r fmt_pct(multiple_pct[["Private"]])` of private cafeteria inspections. Inspections with zero critical violations may still have had noncritical citations.
 
-## Logistic regression (Hyder_DOH_school_cafeteria): 
+## Are Private Cafeterias More Likely to have a Critical Violation? 
 
-- are private cafeterias more likely to have a critical violation
+In the prior section, we observed that critical violations appeared to be more common in private permit cafeterias. We further interrogated this finding by fitting three logistic regression models as follows:
+
+1) Unadjusted model
+
+2) Model adjusted for borough
+
+3) Model adjusted for borough and year
+
+Borough and year were selected as covariates as the frequency of critical violations differed by borough (see Borough page) and inspection patterns may vary by year. 
 
 ```{r public-private-regression, fig.width=8, fig.height=5}
 analysis =
@@ -294,9 +311,79 @@ bind_rows(
 
 After adjusting for borough and inspection year, private cafeteria inspections had `r sprintf("%.2f", pull(adjusted,estimate))` times the odds of at least one critical violation (95% CI `r sprintf("%.2f to %.2f", adjusted$conf.low, adjusted$conf.high)`) and `r sprintf("%.2f", adjusted_multiple$estimate)` times the odds of two or more critical violations (95% CI `r sprintf("%.2f to %.2f", adjusted_multiple$conf.low, adjusted_multiple$conf.high)`) compared with public cafeteria inspections. The confidence intervals do not account for repeat inspections at the same cafeteria.
 
-## Logistic regression + plot (Astrid_statistical analysis): 
+## Was This Due to Differences in Inspection Rate? 
 
-- Is this only because private cafeterias are inspected less often? 
+Since we previously found that public and private school cafeterias were inspected at different frequencies, we wanted to examine whether inspection frequency could partially explain this difference. 
+
+First, we determined if there was an association between permit type and critical violations before and after adjusting for borough and year using logistic regression models. 
+
+```{r}
+# Unadjusted model
+logistic_crude =
+  analysis |>
+  glm(
+    has_critical ~ school_sector,
+    data = _,
+    family = binomial())
+
+# Adjust for borough
+logistic_borough =
+  analysis |>
+  glm(
+    has_critical ~ school_sector + borough,
+    data = _,
+    family = binomial())
+
+# Adjust for borough and year
+logistic_borough_year =
+  analysis |>
+  glm(
+    has_critical ~ school_sector + borough + year,
+    data = _,
+    family = binomial())
+
+# Forest plot comparison
+logistic_comparison =
+  list(
+    "Unadjusted" = logistic_crude,
+    "Adjusted for borough" = logistic_borough,
+    "Adjusted for borough and year" = logistic_borough_year) |>
+  map(
+    \(x) broom::tidy(x, conf.int = TRUE)
+  ) |>
+  bind_rows(.id = "model") |>
+  filter(term == "school_sectorPrivate") |>
+  mutate(
+    OR = exp(estimate),
+    conf.low = exp(conf.low),
+    conf.high = exp(conf.high)) |>
+  select(model, OR, conf.low, conf.high, p.value)
+
+logistic_comparison |>
+  knitr::kable(digits = 4)
+
+logistic_comparison |>
+  mutate(model = fct_inorder(model)) |>
+  ggplot(aes(x = OR, y = model)) +
+  geom_point() +
+  geom_errorbar(
+    aes(xmin = conf.low, xmax = conf.high),
+    width = 0.2
+  ) +
+  geom_vline(xintercept = 1, linetype = "dashed") +
+  labs(
+    title = "Association Between School Sector and Critical Violations",
+    x = "Odds Ratio (95% CI)",
+    y = "Model"
+  ) +
+  theme_minimal()
+```
+
+We fitted three logistic regression models to examine the association between the school sector and critical violations. In the crude model, private school cafeterias had 2.82 times the odds of having at least one critical violation per inspection compared to public school cafeterias. Adjusting for borough slightly reduced the OR to 2.73, while further adjusting for year had almost no impact (OR = 2.73). The association remained statistically significant across all three conventional logistic regression models (p < 0.001), suggesting that borough and inspection year alone are unlikely to explain the observed difference between public and private school cafeterias.
+
+The finding that private school cafeterias had substantially higher odds of critical violations than public school cafeterias was somewhat unexpected, which led us to consider whether differences in inspection frequency could partially explain this association. Public school cafeterias received an average of 3.69 inspections per cafeteria, compared to 3.07 for private school cafeterias. We therefore grouped cafeterias according to the total number of inspections they received during the study period.
+
+We conducted separate logistic regression analyses for cafeterias that received exactly three or four inspections, adjusting for borough and year within each group. 
 
 ```{r}
 analysis_frequency =
@@ -316,7 +403,9 @@ logistic_3_inspections =
 logistic_3_inspections |>
   broom::tidy() |>
   mutate(OR = exp(estimate)) |>
-  knitr::kable(digits = 4)
+  knitr::kable(
+    digits = 4,
+    caption = "Multivariable logistic regression among cafeterias with exactly 3 inspections")
 
 logistic_4_inspections =
   analysis_frequency |>
@@ -329,9 +418,12 @@ logistic_4_inspections =
 logistic_4_inspections |>
   broom::tidy() |>
   mutate(OR = exp(estimate)) |>
-  knitr::kable(digits = 4)
+  knitr::kable(
+    digits = 4,
+    caption = "Multivariable logistic regression among cafeterias with exactly 4 inspections")
 ```
-Since we previously found that public and private school cafeterias were inspected at different frequencies, we wanted to examine whether inspection frequency could partially explain this difference. We therefore conducted separate logistic regression analyses for cafeterias that received exactly three or four inspections, adjusting for borough and year within each group. Even when comparing cafeterias with the same number of inspections, private school cafeterias still had significantly higher odds of critical violations (OR = 3.02 for three inspections and OR = 2.66 for four inspections).
+
+Even when comparing cafeterias with the same number of inspections, private school cafeterias still had significantly higher odds of critical violations (OR = 3.02 for three inspections and OR = 2.66 for four inspections).
 
 ## Map (Helen_maps): 
 

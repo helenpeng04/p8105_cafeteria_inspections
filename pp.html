@@ -366,15 +366,23 @@ div.tocify {
 </div>
 
 
-<div
-id="critical-violation-by-cafeteria-permit-type-bar-chart-hyder_borough_school-_comparison"
+<p>Here we explore the differences in citations by public and private
+permit type. Additionally, we identify if private cafeterias are more
+likely to have critical violations if that is related to being inspected
+at a different frequency compared to public permit cafeterias.</p>
+<div id="critical-violation-by-cafeteria-permit-type"
 class="section level2">
-<h2>Critical violation by cafeteria permit type bar chart
-(Hyder_borough_school _comparison):</h2>
+<h2>Critical Violation by Cafeteria Permit Type</h2>
+<p>As we noted previously, cafeteria permits are categorized as
+follows:</p>
 <ul>
-<li>private (nonprofit, for-profit), public, private, profit status
-unspecified</li>
+<li>Public</li>
+<li>Private - For Profit</li>
+<li>Private - Not-for-Profit</li>
+<li>Private - Status Unspecified</li>
 </ul>
+<p>First, we determined the number of inspections with at least one
+critical violation among each of these permit categories:</p>
 <p><img src="pp_files/figure-html/citywide-comparison-1.png" alt="" width="864" /></p>
 <p>Across the three private permit categories, at least one critical
 violation was cited in 51.6% of inspections (1,279 of 2,477), compared
@@ -383,25 +391,32 @@ Across the private categories, the share ranged from 25.9% among
 cafeterias with unspecified profit status to 56.7% among nonprofit
 cafeterias.</p>
 </div>
-<div id="bar-chart-hyder_borough_school_comparison"
-class="section level2">
-<h2>Bar chart (Hyder_borough_school_comparison):</h2>
-<ul>
-<li>how many critical inspections were cited per inspection (public vs
-private)</li>
-</ul>
+<div id="critical-violations-per-inspection" class="section level2">
+<h2>Critical Violations per Inspection</h2>
+<p>Grouping the permit categories into public vs private, we then
+determined how many critical violations were cited per inspection.</p>
 <p><img src="pp_files/figure-html/critical-count-by-sector-1.png" alt="" width="672" /></p>
 <p>Inspectors cited two or more critical violations in 6.3% of public
 cafeteria inspections and 21.4% of private cafeteria inspections.
 Inspections with zero critical violations may still have had noncritical
 citations.</p>
 </div>
-<div id="logistic-regression-hyder_doh_school_cafeteria"
+<div
+id="are-private-cafeterias-more-likely-to-have-a-critical-violation"
 class="section level2">
-<h2>Logistic regression (Hyder_DOH_school_cafeteria):</h2>
-<ul>
-<li>are private cafeterias more likely to have a critical violation</li>
-</ul>
+<h2>Are Private Cafeterias More Likely to have a Critical
+Violation?</h2>
+<p>In the prior section, we observed that critical violations appeared
+to be more common in private permit cafeterias. We further interrogated
+this finding by fitting three logistic regression models as follows:</p>
+<ol style="list-style-type: decimal">
+<li><p>Unadjusted model</p></li>
+<li><p>Model adjusted for borough</p></li>
+<li><p>Model adjusted for borough and year</p></li>
+</ol>
+<p>Borough and year were selected as covariates as the frequency of
+critical violations differed by borough (see Borough page) and
+inspection patterns may vary by year.</p>
 <p><img src="pp_files/figure-html/public-private-regression-1.png" alt="" width="768" /></p>
 <p>After adjusting for borough and inspection year, private cafeteria
 inspections had 2.73 times the odds of at least one critical violation
@@ -410,14 +425,74 @@ violations (95% CI 3.41 to 4.60) compared with public cafeteria
 inspections. The confidence intervals do not account for repeat
 inspections at the same cafeteria.</p>
 </div>
-<div id="logistic-regression-plot-astrid_statistical-analysis"
+<div id="was-this-due-to-differences-in-inspection-rate"
 class="section level2">
-<h2>Logistic regression + plot (Astrid_statistical analysis):</h2>
-<ul>
-<li>Is this only because private cafeterias are inspected less
-often?</li>
-</ul>
+<h2>Was This Due to Differences in Inspection Rate?</h2>
+<p>Since we previously found that public and private school cafeterias
+were inspected at different frequencies, we wanted to examine whether
+inspection frequency could partially explain this difference.</p>
+<p>First, we determined if there was an association between permit type
+and critical violations before and after adjusting for borough and year
+using logistic regression models.</p>
 <table>
+<thead>
+<tr class="header">
+<th align="left">model</th>
+<th align="right">OR</th>
+<th align="right">conf.low</th>
+<th align="right">conf.high</th>
+<th align="right">p.value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Unadjusted</td>
+<td align="right">2.8181</td>
+<td align="right">2.5532</td>
+<td align="right">3.1112</td>
+<td align="right">0</td>
+</tr>
+<tr class="even">
+<td align="left">Adjusted for borough</td>
+<td align="right">2.7281</td>
+<td align="right">2.4670</td>
+<td align="right">3.0177</td>
+<td align="right">0</td>
+</tr>
+<tr class="odd">
+<td align="left">Adjusted for borough and year</td>
+<td align="right">2.7331</td>
+<td align="right">2.4712</td>
+<td align="right">3.0235</td>
+<td align="right">0</td>
+</tr>
+</tbody>
+</table>
+<p><img src="pp_files/figure-html/unnamed-chunk-1-1.png" alt="" width="672" /></p>
+<p>We fitted three logistic regression models to examine the association
+between the school sector and critical violations. In the crude model,
+private school cafeterias had 2.82 times the odds of having at least one
+critical violation per inspection compared to public school cafeterias.
+Adjusting for borough slightly reduced the OR to 2.73, while further
+adjusting for year had almost no impact (OR = 2.73). The association
+remained statistically significant across all three conventional
+logistic regression models (p &lt; 0.001), suggesting that borough and
+inspection year alone are unlikely to explain the observed difference
+between public and private school cafeterias.</p>
+<p>The finding that private school cafeterias had substantially higher
+odds of critical violations than public school cafeterias was somewhat
+unexpected, which led us to consider whether differences in inspection
+frequency could partially explain this association. Public school
+cafeterias received an average of 3.69 inspections per cafeteria,
+compared to 3.07 for private school cafeterias. We therefore grouped
+cafeterias according to the total number of inspections they received
+during the study period.</p>
+<p>We conducted separate logistic regression analyses for cafeterias
+that received exactly three or four inspections, adjusting for borough
+and year within each group.</p>
+<table>
+<caption>Multivariable logistic regression among cafeterias with exactly
+3 inspections</caption>
 <thead>
 <tr class="header">
 <th align="left">term</th>
@@ -488,6 +563,8 @@ often?</li>
 </tbody>
 </table>
 <table>
+<caption>Multivariable logistic regression among cafeterias with exactly
+4 inspections</caption>
 <thead>
 <tr class="header">
 <th align="left">term</th>
@@ -557,22 +634,17 @@ often?</li>
 </tr>
 </tbody>
 </table>
-<p>Since we previously found that public and private school cafeterias
-were inspected at different frequencies, we wanted to examine whether
-inspection frequency could partially explain this difference. We
-therefore conducted separate logistic regression analyses for cafeterias
-that received exactly three or four inspections, adjusting for borough
-and year within each group. Even when comparing cafeterias with the same
-number of inspections, private school cafeterias still had significantly
-higher odds of critical violations (OR = 3.02 for three inspections and
-OR = 2.66 for four inspections).</p>
+<p>Even when comparing cafeterias with the same number of inspections,
+private school cafeterias still had significantly higher odds of
+critical violations (OR = 3.02 for three inspections and OR = 2.66 for
+four inspections).</p>
 </div>
 <div id="map-helen_maps" class="section level2">
 <h2>Map (Helen_maps):</h2>
 <ul>
 <li>critical violation rates public vs private</li>
 </ul>
-<p><img src="pp_files/figure-html/unnamed-chunk-2-1.png" alt="" width="672" /></p>
+<p><img src="pp_files/figure-html/unnamed-chunk-3-1.png" alt="" width="672" /></p>
 <pre><code>## 
 ##  Wilcoxon rank sum test with continuity correction
 ## 
