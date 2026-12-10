@@ -254,6 +254,16 @@ General violations (`G`) were the most common severity category in every month. 
 
 ## Additional analysis
 
+### Public-private comparison after adjustment
+
+We fitted separate logistic regression models for two outcomes per inspection. The first was at least one critical violation, and the second was two or more distinct critical violations. Both models included visits with zero critical violations, compared private with public cafeteria inspections, and adjusted for borough and inspection year.
+
+![Adjusted odds ratios and 95% confidence intervals for private versus public cafeteria inspections.](borough_school_comparison_hyder_files/figure-gfm/unnamed-chunk-1-1.png)
+
+The adjusted odds ratio for private versus public cafeteria inspections was 2.73 (95% CI 2.47-3.02) for at least one critical violation and 3.96 (95% CI 3.41-4.60) for two or more distinct critical violations. These confidence intervals did not account for repeated visits to the same cafeteria.
+
+Because inspection frequency differed by school sector, we repeated the model for at least one critical violation among cafeterias with exactly three visits and, separately, among those with exactly four visits. The adjusted odds ratios were 3.02 and 2.66, respectively. The estimated odds remained higher for private cafeteria inspections in both groups.
+
 ### Differences in Mean Violation Counts Across Boroughs
 
 We examined whether the mean number of violations per inspection differed across the five boroughs. We counted both critical and noncritical violations and included inspections with zero citations. We first calculated each cafeteria's mean violation count per inspection so that each cafeteria contributed equally to its borough's mean. We then compared the five borough means using Welch's one-way ANOVA, which allows the group variances to differ. The test treats cafeteria-level averages as independent observations and allows variances to differ across boroughs.
