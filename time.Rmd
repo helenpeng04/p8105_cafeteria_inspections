@@ -90,7 +90,7 @@ Given that the number of inspections varied over time and we had incomplete data
 - private schools have a larger share of inspections with a critical violation than public schools almost every month
 - **number of inspections per public vs private school, are some schools are inspected more often and that's what causing the private school proportion with critical violation; if violation, then more repeat inspections (of those who have violations, how many months later was their next inspection)**
 
-```{r}
+```{r echo=FALSE}
 inspection_df |> 
   group_by(borough, month) |> 
   summarize(
@@ -122,12 +122,11 @@ inspection_df |>
     color = "School Sector") 
 ```
 
-## Top 5 proportion of violation codes plotted over time by month graph (Yuyi_temporal_trends)
+## Top Five proportion of critical violation codes plotted over time by month graph (Yuyi_temporal_trends)
 
--  Did the most common critical violations become more or less common from 2025 to 2026? 
-- top 5 most common critical codes and plotted against month
+We then determined whether the top five most common proportion of critical violation codes varied over time. The top five most common proportions critical violation codes were tabulated first.  
 
-```{r}
+```{r echo=FALSE}
 critical_df =
   violations |> 
   filter(severity %in% c("C", "CH", "CP")) |> 
@@ -149,13 +148,22 @@ code_rate_year_df =
   left_join(code_year_df, inspections_year_df, by = "year")
 
 code_rate_year_df |> 
-  mutate(proportion_cited = n_citations / n_inspections) |> 
+  mutate(
+    proportion_cited = n_citations / n_inspections * 100,
+    year = lubridate::year(year)
+  )|> 
   select(violation_code, year, proportion_cited) |> 
   pivot_wider(
     names_from = year,
     values_from = proportion_cited) |> 
-  knitr::kable(digits = 3)
+  knitr::kable(digits = 3,
+               col.names = c("Violation Code", "2025 (%)", "2026 (%)" ),
+               caption = "Percentage of inspections citing each of the five most common critical violations, by year"
+  )
+               
 ```
+
+We see that comparing 2026 to 2025, the greatest decrease was in code `04L`: "Evidence of mice or live mice in establishment's food or non-food areas."
 
 ```{r}
 code_month_df = 
@@ -190,4 +198,6 @@ code_rate_month_df |>
 ```
 
 
+- Did the most common critical violations become more or less common from 2025 to 2026? 
+- top 5 most common critical codes and plotted against month
 
