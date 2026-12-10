@@ -219,7 +219,38 @@ A Wilcoxon rank-sum test found a difference between the two sectors ($W$ = 349,5
 
 ### Monthly patterns
 
-Because inspection volume varied by month, we plotted the percentage of inspections with at least one critical violation by month and sector. The percentage was higher among private inspections in 22 of 23 months. The exception was July 2025, when inspectors cited a critical violation in 4 of 17 private inspections and 129 of 396 public inspections. The final month includes visits through November 25, 2026.
+Inspection volume ranged from 145 to 522 visits per month. August had relatively few inspections in both years, with 203 in 2025 and 161 in 2026. We calculated the monthly percentage with a critical violation using all visits in that month and school sector as the denominator.
+
+![Monthly percentage of inspections with at least one critical violation by school sector.](yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-3-2.png)
+
+Private cafeteria inspections had a higher percentage with a critical violation in 22 of 23 months. July 2025 was the exception, with critical violations in 4 of 17 private inspections (23.5%) and 129 of 396 public inspections (32.6%). November 2026 includes visits through November 25 and had 292 inspections, compared with 297 in November 2025.
+
+<details>
+<summary>View monthly inspection counts by school sector</summary>
+
+```{r monthly-inspection-counts}
+cafeteria_data$inspections |>
+  mutate(
+    month = format(inspection_date, "%Y-%m"),
+    sector = if_else(
+      site_type == "FSE (Public School Cafeteria)", "Public", "Private"
+    )
+  ) |>
+  count(month, sector) |>
+  tidyr::pivot_wider(names_from = sector, values_from = n, values_fill = 0) |>
+  mutate(Total = Public + Private) |>
+  arrange(month) |>
+  select(Month = month, Public, Private, Total) |>
+  knitr::kable(caption = "Monthly inspection counts by school sector.")
+```
+
+</details>
+
+### Citation severity by month
+
+![Monthly citation counts by DOHMH severity code.](yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-6-1.png)
+
+General violations (`G`) were the most common severity category in every month. Their share varied from about 54% to 77% of recorded citations. The bars count citations, and one inspection can contribute multiple citations.
 
 ## Additional analysis
 
