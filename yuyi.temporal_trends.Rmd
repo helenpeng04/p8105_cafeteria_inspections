@@ -44,6 +44,7 @@ inspection_df =
 ## Inspections per month
 
 - counts vary from 145 to 522 a month, with fewer inspections in late summer (also because november 2026 count data is not yet complete), so decided to use proportions
+- **write knit::knitr later**
 
 ```{r}
 inspection_df |> 
@@ -55,6 +56,7 @@ inspection_df |>
 - shows borough's monthly share of inspections with at least one critical violation
 - looks like brooklyn has the largest proportion, with manhattan surpassing brooklyn near end of 2026
 - private schools have a larger share of inspections with a critical violation than public schools almost every month
+- **number of inspections per public vs private school, are some schools are inspected more often and that's what causing the private school proportion with critical violation; if violation, then more repeat inspections (of those who have violations, how many months later was their next inspection)**
 
 ```{r}
 inspection_df |> 
@@ -89,6 +91,8 @@ inspection_df |>
 ```
 
 ## Proportion of Inspections with Critical Violation (2025 vs 2026)
+
+- scratch this table out
 
 ```{r}
 inspection_df |> 

@@ -287,7 +287,7 @@ In all five boroughs, critical violations were cited in a higher share of privat
 
 ## Public–private comparison after adjustment
 
-```{r public-private-regression, fig.width=8, fig.height=3.2}
+```{r public-private-regression, fig.width=8, fig.height=5}
 analysis =
   comparison_data |>
   mutate(
@@ -299,7 +299,9 @@ analysis =
     !is.na(borough),
     !is.na(year),
     !is.na(has_critical)
-  )
+  ) |>
+  left_join(critical_counts, by = c("cafeteria_id", "inspection_date")) |>
+  mutate(has_multiple_critical = coalesce(n_critical_codes, 0L) >= 2L)
 
 logistic_models = list(
   "Unadjusted" =
@@ -322,8 +324,26 @@ adjusted =
   logistic_comparison |>
   filter(model == "Adjusted for borough and year")
 
-logistic_comparison |>
-  mutate(model = fct_rev(fct_inorder(model))) |>
+logistic_multiple =
+  glm(
+    has_multiple_critical ~ school_sector + borough + year,
+    data = analysis,
+    family = binomial()
+  )
+
+adjusted_multiple =
+  broom::tidy(logistic_multiple, conf.int = TRUE, exponentiate = TRUE) |>
+  filter(term == "school_sectorPrivate") |>
+  mutate(model = "Adjusted for borough and year")
+
+bind_rows(
+  logistic_comparison |> mutate(outcome = "At least one critical violation"),
+  adjusted_multiple |> mutate(outcome = "Two or more critical violations")
+) |>
+  mutate(
+    outcome = fct_inorder(outcome),
+    model = factor(model, levels = rev(names(logistic_models)))
+  ) |>
   ggplot(aes(x = estimate, y = model)) +
   geom_vline(xintercept = 1, linetype = "dashed", color = "gray50") +
   geom_errorbar(
@@ -333,49 +353,16 @@ logistic_comparison |>
     color = bar_blue
   ) +
   geom_point(color = bar_blue, size = 3) +
-  labs(x = "Odds ratio for private vs. public cafeterias (95% CI)", y = NULL) +
-  chart_theme +
-  theme(panel.grid.major.y = element_blank())
-```
-
-After adjusting for borough and inspection year, the odds ratio for at least one critical violation in private versus public cafeteria inspections was `r sprintf("%.2f", adjusted$estimate)` (95% CI `r sprintf("%.2f to %.2f", adjusted$conf.low, adjusted$conf.high)`). The confidence intervals do not account for repeated inspections at the same cafeteria.
-
-```{r}
-logistic_multiple =
-  analysis |>
-  left_join(critical_counts, by = c("cafeteria_id", "inspection_date")) |>
-  mutate(has_multiple_critical = coalesce(n_critical_codes, 0L) >= 2L) |>
-  glm(
-    has_multiple_critical ~ school_sector + borough + year,
-    data = _,
-    family = binomial()
-  )
-
-adjusted_outcomes =
-  bind_rows(
-    adjusted |>
-      mutate(outcome = "At least one critical violation"),
-    broom::tidy(logistic_multiple, conf.int = TRUE, exponentiate = TRUE) |>
-      filter(term == "school_sectorPrivate") |>
-      mutate(outcome = "Two or more critical violations")
-  ) |>
-  mutate(outcome = fct_rev(fct_inorder(outcome)))
-
-adjusted_outcomes |>
-  ggplot(aes(x = estimate, y = outcome)) +
-  geom_vline(xintercept = 1, linetype = "dashed", color = "gray50") +
-  geom_errorbar(
-    aes(xmin = conf.low, xmax = conf.high),
-    orientation = "y",
-    width = 0.15,
-    color = bar_blue
-  ) +
-  geom_point(color = bar_blue, size = 3) +
+  facet_wrap(~ outcome, ncol = 1, scales = "free_y") +
   labs(
-    x = "Adjusted odds ratio for private vs. public cafeterias (95% CI)",
+    x = "Odds ratio for private vs. public cafeteria inspections (95% CI)",
     y = NULL
   ) +
-  chart_theme
+  chart_theme +
+  theme(panel.grid.major.y = element_blank())
+
+
 ```
 
-After adjustment for borough and year, private cafeteria inspections had about 2.7 times the odds of citing at least one critical violation and nearly four times the odds of citing two or more (OR 3.96, 95% CI 3.41-4.60). Both comparisons included all inspections, including those with zero critical violations. Confidence intervals do not account for repeat inspections at the same cafeteria.
+After adjusting for borough and inspection year, private cafeteria inspections had `r sprintf("%.2f", adjusted$estimate)` times the odds of at least one critical violation (95% CI `r sprintf("%.2f to %.2f", adjusted$conf.low, adjusted$conf.high)`) and `r sprintf("%.2f", adjusted_multiple$estimate)` times the odds of two or more critical violations (95% CI `r sprintf("%.2f to %.2f", adjusted_multiple$conf.low, adjusted_multiple$conf.high)`) compared with public cafeteria inspections. The confidence intervals do not account for repeat inspections at the same cafeteria.
+

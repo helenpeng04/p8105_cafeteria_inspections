@@ -1,8 +1,10 @@
 ---
-title: "Final_Report"
+title: "Food Safety Violations in NYC School Cafeterias Report"
 author: "Hyder Said, Helen Peng, Astrid Xu, Lin Cao, Yuyi Lin, and Robert Ariss"
-date: "2026-11-28"
-output: github_document
+output:
+  html_document:
+    toc: true
+    toc_float: true
 ---
 
 ```{r setup, include=FALSE}
@@ -12,17 +14,6 @@ cafeteria_data = clean_cafeteria_data()
 violations = cafeteria_data$violations
 inspections = cafeteria_data$inspections
 ```
-
-**Team Members (Uni \#):**
-
-- Helen Peng (hwp2110)
-- Astrid Xu (xx2519)
-- Hyder Said (hs3653)
-- Lin Cao (lc4152)
-- Yuyi Lin (ysl2122)
-- Robert Ariss (ra3429)
-
-**Project Title:** Food Safety Violations in NYC School Cafeterias
 
 ## Motivation
 
@@ -131,7 +122,6 @@ We then counted distinct critical violation codes per visit to see whether the p
 The following map displays the number of violations recorded at each cafeteria across NYC. Each marker represents one unique cafeteria, with its color indicating the total violation count during our study period. Clicking a marker displays the cafeteria ID, borough, school type (private or public), number of violations, number of inspections, and most recent inspection date.
 
 ```{r}
-
 library(leaflet)
 source("clean_data.R")
 cafeteria_data = clean_cafeteria_data()
@@ -158,9 +148,11 @@ cafeteria_summary =
   ) |>
   distinct(cafeteria_id, .keep_all = TRUE) 
 
-pal = colorNumeric(
-  palette = "viridis",
-  domain = pull(cafeteria_summary, n_violations)
+pal = leaflet::colorBin(
+  palette = viridis::viridis(5),
+  domain = cafeteria_summary$n_violations,
+  bins = c(0, 1, 3, 6, 11, Inf),
+  right = FALSE
 )
 
 cafeteria_summary  |>
@@ -171,7 +163,10 @@ cafeteria_summary  |>
     longitude != 0
   ) |>
   leaflet() |> 
-  addTiles() |> 
+  addTiles(
+  urlTemplate = "https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+  attribution = '&copy; OpenStreetMap contributors'
+) |> 
   addCircleMarkers(
     lng = ~longitude,
     lat = ~latitude,
@@ -189,14 +184,15 @@ cafeteria_summary  |>
     )
   ) |>
   addLegend(
-    pal = pal,
-    values = ~n_violations,
-    title = "Number of Violations",
-    position = "bottomright"
+  colors = pal(c(0, 1, 3, 6, 11)),
+  labels = c("0", "1-2", "3-5", "6–10", "11+"),
+  title = "Total violations",
+  position = "bottomright",
+  opacity = 1
   )
 ```
 
-Most cafeterias had fewer than 10 recorded violations during our study period, so the majority of markers appear purple on the map.
+Each dot represents one inspected cafeteria. Colors show the total number of violations recorded across all visits during the study period, grouped into five categories: 0, 1–2, 3–5, 6–10, and 11 or more. The narrower ranges at the low end make it easier to distinguish cafeterias with fewer citations. Click a marker to see the cafeteria’s exact violation count and number of inspections. 
 
 ## Inspection Frequency Across Boroughs and School Type
 

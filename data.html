@@ -29,9 +29,14 @@
        h6 {font-size: 12px;}
        code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
        pre:not([class]) { background-color: white }</style>
+<script src="site_libs/jqueryui-1.13.2/jquery-ui.min.js"></script>
+<link href="site_libs/tocify-1.9.1/jquery.tocify.css" rel="stylesheet" />
+<script src="site_libs/tocify-1.9.1/jquery.tocify.js"></script>
 <script src="site_libs/navigation-1.1/tabsets.js"></script>
 <link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
 <script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
 
 <style type="text/css">
   code{white-space: pre-wrap;}
@@ -219,6 +224,69 @@ $(document).ready(function () {
 
 
 
+<style type="text/css">
+
+#TOC {
+  margin: 25px 0px 20px 0px;
+}
+@media (max-width: 768px) {
+#TOC {
+  position: relative;
+  width: 100%;
+}
+}
+
+@media print {
+.toc-content {
+  /* see https://github.com/w3c/csswg-drafts/issues/4434 */
+  float: right;
+}
+}
+
+.toc-content {
+  padding-left: 30px;
+  padding-right: 40px;
+}
+
+div.main-container {
+  max-width: 1200px;
+}
+
+div.tocify {
+  width: 20%;
+  max-width: 260px;
+  max-height: 85%;
+}
+
+@media (min-width: 768px) and (max-width: 991px) {
+  div.tocify {
+    width: 25%;
+  }
+}
+
+@media (max-width: 767px) {
+  div.tocify {
+    width: 100%;
+    max-width: none;
+  }
+}
+
+.tocify ul, .tocify li {
+  line-height: 20px;
+}
+
+.tocify-subheader .tocify-item {
+  font-size: 0.90em;
+}
+
+.tocify .list-group-item {
+  border-radius: 0px;
+}
+
+
+</style>
+
+
 
 </head>
 
@@ -226,6 +294,16 @@ $(document).ready(function () {
 
 
 <div class="container-fluid main-container">
+
+
+<!-- setup 3col/9col grid for toc_float and main content  -->
+<div class="row">
+<div class="col-xs-12 col-sm-4 col-md-3">
+<div id="TOC" class="tocify">
+</div>
+</div>
+
+<div class="toc-content col-xs-12 col-sm-8 col-md-9">
 
 
 
@@ -256,7 +334,12 @@ $(document).ready(function () {
 </li>
       </ul>
       <ul class="nav navbar-nav navbar-right">
-        
+        <li>
+  <a href="https://github.com/helenpeng04/p8105_cafeteria_inspections">
+    <span class="fa fa-github fa-lg"></span>
+     
+  </a>
+</li>
       </ul>
     </div><!--/.nav-collapse -->
   </div><!--/.container -->
@@ -273,9 +356,13 @@ $(document).ready(function () {
 
 <div id="data-source" class="section level2">
 <h2>Data source</h2>
-<p>We used NYC Department of Health and Mental Hygiene school cafeteria
-inspection records from January 1, 2025 through November 25, 2026. The
-study included 7,900 inspections at 2,274 cafeterias.</p>
+<p>We used the November 27, 2026 export of school cafeteria inspection
+records from the New York City Department of Health and Mental Hygiene
+(DOHMH). We restricted the analysis to inspections conducted from
+January 1, 2025 through November 25, 2026. Starting on January 1 gave us
+a complete recent calendar year, and November 25 was the latest
+inspection date in the export. The 2026 records therefore cover a
+partial calendar year.</p>
 <ul>
 <li><a
 href="https://data.cityofnewyork.us/Health/DOHMH-School-Cafeteria-Inspections-2020-Present-/5ery-qagt">NYC
@@ -285,30 +372,168 @@ href="DOHMH_School_Cafeteria_Inspections_(2020-Present)_20261127.csv">Download
 the November 27, 2026 CSV</a></li>
 </ul>
 </div>
-<div id="from-citations-to-inspections" class="section level2">
-<h2>From citations to inspections</h2>
-<p>An inspection can appear on multiple rows in the raw data. We grouped
-rows by cafeteria ID and inspection date so each visit counted once.
-Inspections with no citations stayed in the denominator. We classified
-an inspection as having a critical violation if it included at least one
-citation coded <code>C</code> (critical violation), <code>CH</code>
-(public health hazard), or <code>CP</code> (serious pre-permit
-violation).</p>
+<div id="cleaning-and-defining-an-inspection" class="section level2">
+<h2>Cleaning and defining an inspection</h2>
+<p>We standardized variable names, converted inspection dates from text
+to dates, and filtered the records to the study period. We extracted the
+inspection year for the regression models and used the year and month
+together to group visits for the monthly analysis.</p>
+<p>The study period contained 14,214 raw rows. Because a single visit
+can produce several citation rows, we grouped rows by cafeteria ID and
+inspection date. This yielded 7,900 inspections across 2,274 cafeterias.
+We retained the individual citation rows for analyses of which
+violations inspectors cited and used one row per visit for
+inspection-level comparisons.</p>
+<p>We counted a visit as having no citations when every row for that
+visit had a blank violation code. For 45 inspections with both a
+blank-code row and a coded citation, we retained the visit and counted
+its coded citations. Visits with no citations stayed in the denominator
+for inspection-level percentages.</p>
 </div>
-<div id="how-we-compared-cafeterias" class="section level2">
-<h2>How we compared cafeterias</h2>
-<p>We summarized inspection findings by borough, month, and cafeteria
-permit type. For public–private comparisons, we combined the three
-private permit categories. We fitted separate logistic regression models
-for at least one critical violation and for two or more distinct
-critical violations, adjusting both models for borough and inspection
-year.</p>
+<div id="how-we-classified-violations" class="section level2">
+<h2>How we classified violations</h2>
+<p>We grouped the six DOHMH severity codes observed in the study window
+as follows.</p>
+<table>
+<colgroup>
+<col width="33%" />
+<col width="33%" />
+<col width="33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>Severity code</th>
+<th>DOHMH description</th>
+<th>Counts toward the critical violation outcomes</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><code>C</code></td>
+<td>Critical violation</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td><code>CH</code></td>
+<td>Public health hazard</td>
+<td>Yes</td>
+</tr>
+<tr class="odd">
+<td><code>CP</code></td>
+<td>Serious pre-permit violation</td>
+<td>Yes</td>
+</tr>
+<tr class="even">
+<td><code>G</code></td>
+<td>General violation</td>
+<td>No</td>
+</tr>
+<tr class="odd">
+<td><code>AV</code></td>
+<td>Administrative violation</td>
+<td>No</td>
+</tr>
+<tr class="even">
+<td><code>NV</code></td>
+<td>Nutrition violation</td>
+<td>No</td>
+</tr>
+</tbody>
+</table>
+<p>An inspection met the first outcome if it had at least one citation
+with severity <code>C</code>, <code>CH</code>, or <code>CP</code>. It
+met the second outcome if it had two or more <strong>distinct critical
+violation codes</strong>. Multiple citations for the same critical
+violation code during one visit counted once toward that second outcome.
+The total citation counts below include recorded citations across all
+severity levels.</p>
+</div>
+<div id="how-we-classified-cafeterias" class="section level2">
+<h2>How we classified cafeterias</h2>
+<p>We used the DOHMH permit type to group cafeterias. The public group
+contained inspections under the public school cafeteria permit. The
+private group combined the three private permit categories, including
+for-profit, not-for-profit, and private without a profit designation. In
+total, 5,423 inspections were in the public group and 2,477 were in the
+private group.</p>
+</div>
+<div id="descriptive-summary" class="section level2">
+<h2>Descriptive summary</h2>
+<table>
+<thead>
+<tr class="header">
+<th>Measure</th>
+<th align="right">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Unique cafeterias</td>
+<td align="right">2,274</td>
+</tr>
+<tr class="even">
+<td>Inspections</td>
+<td align="right">7,900</td>
+</tr>
+<tr class="odd">
+<td>Total citations across all severity levels</td>
+<td align="right">11,586</td>
+</tr>
+<tr class="even">
+<td>Inspections with no citations</td>
+<td align="right">2,583 (32.7%)</td>
+</tr>
+<tr class="odd">
+<td>Inspections with at least one citation</td>
+<td align="right">5,317 (67.3%)</td>
+</tr>
+<tr class="even">
+<td>Mean citations per inspection</td>
+<td align="right">1.47</td>
+</tr>
+<tr class="odd">
+<td>Median citations per inspection</td>
+<td align="right">1</td>
+</tr>
+<tr class="even">
+<td>Middle 50% of citation counts</td>
+<td align="right">0-2</td>
+</tr>
+<tr class="odd">
+<td>Range of citation counts</td>
+<td align="right">0-13</td>
+</tr>
+</tbody>
+</table>
+<p>The citation-count summaries include visits with zero citations. Each
+inspection contributes once to these summaries. A cafeteria can
+contribute multiple visits.</p>
+</div>
+<div id="how-we-compared-inspections" class="section level2">
+<h2>How we compared inspections</h2>
+<p>We summarized inspection findings by borough, calendar month, and
+cafeteria permit type. For public–private comparisons, we pooled the
+three private permit categories. Within each group, we divided the
+number of inspections that met the outcome by the total number of
+inspections in that group, including visits with no citations. For
+example, the monthly percentage for private cafeterias used all private
+cafeteria inspections recorded that month as its denominator.</p>
+<p>We measured inspection frequency separately by counting the number of
+visits to each cafeteria during the study period.</p>
+<p>We fitted two logistic regression models comparing private with
+public cafeteria inspections. The first outcome was at least one
+critical violation, and the second was two or more distinct critical
+violations. Both models adjusted for borough and inspection year. The
+reported confidence intervals did not account for repeated visits to the
+same cafeteria.</p>
 <p><a href="p8105_Final_Report.html#data">See the full methods and data
 validation</a></p>
 </div>
 
 
 
+</div>
+</div>
 
 </div>
 
@@ -341,6 +566,35 @@ $(document).ready(function () {
 
 <!-- code folding -->
 
+<script>
+$(document).ready(function ()  {
+
+    // temporarily add toc-ignore selector to headers for the consistency with Pandoc
+    $('.unlisted.unnumbered').addClass('toc-ignore')
+
+    // move toc-ignore selectors from section div to header
+    $('div.section.toc-ignore')
+        .removeClass('toc-ignore')
+        .children('h1,h2,h3,h4,h5').addClass('toc-ignore');
+
+    // establish options
+    var options = {
+      selectors: "h1,h2,h3",
+      theme: "bootstrap3",
+      context: '.toc-content',
+      hashGenerator: function (text) {
+        return text.replace(/[.\\/?&!#<>]/g, '').replace(/\s/g, '_');
+      },
+      ignoreSelector: ".toc-ignore",
+      scrollTo: 0
+    };
+    options.showAndHide = true;
+    options.smoothScroll = true;
+
+    // tocify
+    var toc = $("#TOC").tocify(options).data("toc-tocify");
+});
+</script>
 
 <!-- dynamically load mathjax for compatibility with self-contained -->
 <script>
