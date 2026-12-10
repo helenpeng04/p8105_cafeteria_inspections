@@ -6,6 +6,8 @@ output:
     toc_float: true
 ---
 
+In this section, we explore the critical violation rate by borough and determine if patterns exist between specific violations, borough, and school type. 
+
 ```{r setup, include=FALSE}
 library(tidyverse)
 library(broom)
@@ -68,12 +70,11 @@ analysis =
     !is.na(school_sector))
 ```
 
-## Map (Helen_maps): 
+## Critical Violation Rates by Borough 
 
-- critical violation rates by borough
-- A borough-level map, shading each borough according to its proportion of inspections with critical violations.
-- Does the number of inspections correlate with less critical violations?
+The map below visualizes the critical violation rate by borough. 
 
+**Percentage of Inspections with a Critical Violation by Borough**
 ```{r}
 critical_rates =
   inspections |>
@@ -144,7 +145,15 @@ borough_boundaries |>
   )
 ```
 
-## Public and private school cafeteria inspections within each borough (Hyder_borough_school_comparison)
+Interacting with boroughs on this map displays the number of inspections and critical violation rate. Brooklyn had the highest number of inspections and the highest critical violation rate. 
+
+- critical violation rates by borough
+- A borough-level map, shading each borough according to its proportion of inspections with critical violations.
+- Does the number of inspections correlate with less critical violations?
+
+## Critical Violations by Borough and Public vs Private School Cafeteria 
+
+
 
 - inspections with at least 1 critical n/N
 - Private inspections make up a higher % of Brooklyn’s and Manhattan's inspections, so part of the difference between boroughs reflects school type.
