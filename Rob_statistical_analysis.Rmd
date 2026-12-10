@@ -1,0 +1,380 @@
+---
+title: "Statistical Analysis of School Cafeteria Violations"
+author: "Astrid Xu"
+date: "2026-12-04"
+output: github_document
+editor_options: 
+  chunk_output_type: console
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(broom)
+library(lubridate)
+
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE
+)
+
+source("clean_data.R")
+
+cafeteria_data = clean_cafeteria_data()
+
+violations = cafeteria_data$violations
+inspections = cafeteria_data$inspections
+```
+
+Separate dataset for statistical analysis. Grouped cafeteria types into public and private schools, extracted year and month from inspection dates, and excluded records with missing key identifiers or group information.
+```{r}
+analysis =
+  inspections |>
+  mutate(
+    school_sector = case_when(
+      site_type == "FSE (Public School Cafeteria)" ~ "Public",
+      str_starts(site_type, fixed("FSE (Private School Cafeteria")) ~ "Private",
+      TRUE ~ NA_character_
+    ),
+    school_sector = factor(
+      school_sector,
+      levels = c("Public", "Private")
+    ),
+    borough = factor(borough),
+    year = factor(year(inspection_date)),
+    month = month(inspection_date, label = TRUE)) |>
+  filter(
+    !is.na(cafeteria_id),
+    !is.na(borough),
+    !is.na(school_sector))
+
+analysis |>
+  count(year, school_sector) |>
+  knitr::kable()
+```
+
+Basic descriptives:
+```{r}
+analysis |>
+  group_by(school_sector) |>
+  summarize(
+    n_cafeterias = n_distinct(cafeteria_id),
+    n_inspections = n(),
+    total_violations = sum(n_violations),
+    mean_violations = mean(n_violations),
+    n_zero = sum(n_violations == 0),
+    pct_zero = mean(n_violations == 0) * 100,
+    n_critical = sum(has_critical),
+    pct_critical = mean(has_critical) * 100,
+    mean_inspections = n_inspections / n_cafeterias
+  ) |>
+  knitr::kable(digits = 2)
+```
+We reviewed 7,900 food safety inspections across 2,274 school cafeterias in NYC, with a total of 11,586 violations recorded. Interestingly, public school cafeterias were inspected more frequently than private school cafeterias (3.69 vs. 3.07 inspections per cafeteria),but private school cafeterias had almost twice as many violations per inspection (2.10 vs. 1.18), and critical violations were identified in 51.64% of private school inspections compared to 27.48% of public school inspections.
+
+Frequency check:
+```{r}
+inspection_frequency =
+  analysis |>
+  group_by(cafeteria_id, school_sector, borough) |>
+  summarize(
+    n_inspections = n(),
+    total_violations = sum(n_violations),
+    mean_violations = mean(n_violations),
+    pct_critical = mean(has_critical) * 100
+  ) |>
+  ungroup()
+
+inspection_frequency |>
+  group_by(school_sector, n_inspections) |>
+  summarize(
+    n_cafeterias = n(),
+    mean_violations = mean(mean_violations),
+    mean_pct_critical = mean(pct_critical)
+  ) |>
+  ungroup() |>
+  knitr::kable(digits = 2)
+```
+We initially wondered whether this difference could be explained by how frequently cafeterias were inspected. However, even when comparing cafeterias that received the same number of inspections, private school cafeterias consistently had more violations and higher percentages of inspections with critical violations.
+
+Analyzed question: Distribution of food safety violation counts across individual cafeteria inspections.
+Histogram: Visualize the distribution of violation counts per inspection. Examine overall shape, skewness, and frequency of zero violations.
+```{r}
+analysis |>
+  summarize(
+    n_cafeterias = n_distinct(cafeteria_id),
+    n_inspections = n(),
+    total_violations = sum(n_violations),
+    mean_violations = mean(n_violations),
+    median_violations = median(n_violations),
+    sd_violations = sd(n_violations),
+    variance_violations = var(n_violations),
+    iqr_violations = IQR(n_violations),
+    min_violations = min(n_violations),
+    max_violations = max(n_violations),
+    pct_zero = mean(n_violations == 0) * 100) |>
+  knitr::kable(digits = 2)
+
+analysis |>
+  ggplot(aes(x = n_violations)) +
+  geom_histogram(
+    binwidth = 1,
+    boundary = -0.5,
+    fill = "steelblue",
+    color = "white"
+  ) +
+  scale_x_continuous(breaks = 0:13) +
+  labs(
+    title = "Distribution of Food Safety Violations",
+    x = "Number of Violations per Inspection",
+    y = "Number of Inspections"
+  ) +
+  theme_minimal()
+```
+Most cafeteria inspections identified zero to two food safety violations, and approximately one-third of all inspections found no violations at all. But a small number of inspections identified multiple food safety problems, with up to 13 violations recorded during a single inspection.
+
+Analyzed question: Association between school sector and critical violations before and after adjusting for borough and year.
+Logistic regression models
+```{r}
+# Unadjusted model
+logistic_crude =
+  analysis |>
+  glm(
+    has_critical ~ school_sector,
+    data = _,
+    family = binomial())
+
+# Adjust for borough
+logistic_borough =
+  analysis |>
+  glm(
+    has_critical ~ school_sector + borough,
+    data = _,
+    family = binomial())
+
+# Adjust for borough and year
+logistic_borough_year =
+  analysis |>
+  glm(
+    has_critical ~ school_sector + borough + year,
+    data = _,
+    family = binomial())
+
+# Forest plot comparison
+logistic_comparison =
+  list(
+    "Unadjusted" = logistic_crude,
+    "Adjusted for borough" = logistic_borough,
+    "Adjusted for borough and year" = logistic_borough_year) |>
+  map(
+    \(x) broom::tidy(x, conf.int = TRUE)
+  ) |>
+  bind_rows(.id = "model") |>
+  filter(term == "school_sectorPrivate") |>
+  mutate(
+    OR = exp(estimate),
+    conf.low = exp(conf.low),
+    conf.high = exp(conf.high)) |>
+  select(model, OR, conf.low, conf.high, p.value)
+
+logistic_comparison |>
+  knitr::kable(digits = 4)
+
+logistic_comparison |>
+  mutate(model = fct_inorder(model)) |>
+  ggplot(aes(x = OR, y = model)) +
+  geom_point() +
+  geom_errorbar(
+    aes(xmin = conf.low, xmax = conf.high),
+    width = 0.2
+  ) +
+  geom_vline(xintercept = 1, linetype = "dashed") +
+  labs(
+    title = "Association Between School Sector and Critical Violations",
+    x = "Odds Ratio (95% CI)",
+    y = "Model"
+  ) +
+  theme_minimal()
+```
+We found that private school cafeterias had 2.82 times the odds of having at least one critical violation compared to public school cafeterias. After adjusting for borough, the OR decreased slightly to 2.73, while further adjusting for year had almost no impact on the result. The association remained statistically significant (p < 0.001), suggesting that differences in borough and inspection year do not substantially explain the higher odds of critical violations in private school cafeterias.
+
+```{r}
+analysis_frequency =
+  analysis |>
+  group_by(cafeteria_id) |>
+  mutate(n_inspections = n()) |>
+  ungroup()
+
+logistic_3_inspections =
+  analysis_frequency |>
+  filter(n_inspections == 3) |>
+  glm(
+    has_critical ~ school_sector + borough + year,
+    data = _,
+    family = binomial())
+
+logistic_3_inspections |>
+  broom::tidy() |>
+  mutate(OR = exp(estimate)) |>
+  knitr::kable(digits = 4)
+
+logistic_4_inspections =
+  analysis_frequency |>
+  filter(n_inspections == 4) |>
+  glm(
+    has_critical ~ school_sector + borough + year,
+    data = _,
+    family = binomial())
+
+logistic_4_inspections |>
+  broom::tidy() |>
+  mutate(OR = exp(estimate)) |>
+  knitr::kable(digits = 4)
+```
+Since we previously found that public and private school cafeterias were inspected at different frequencies, we wanted to examine whether inspection frequency could partially explain this difference. We therefore conducted separate logistic regression analyses for cafeterias that received exactly three or four inspections, adjusting for borough and year within each group. Even when comparing cafeterias with the same number of inspections, private school cafeterias still had significantly higher odds of critical violations (OR = 3.02 for three inspections and OR = 2.66 for four inspections).
+
+Analyzed question: Co-occurrence Analysis of Critical Violations.
+I was really interested in like "if a cafeteria has a mouse problem, would it also be more likely to have cockroaches? Or no effect?", so I did this co-occurrence overlapping analysis.
+```{r}
+# Lin's code: 
+critical_violations = violations |>
+  filter(is_critical, !is.na(violation_code))
+
+critical_counts = critical_violations |>
+  count(violation_code, name = "n_citations") |>
+  arrange(desc(n_citations), violation_code)
+
+top10_critical = critical_counts |>
+  slice_head(n = 10)
+
+# Convert the top 10 critical violation codes into binary variables at the inspection level (1 = violation presence, 0 = absence).
+occurrence =
+  critical_violations |>
+  filter(violation_code %in% pull(top10_critical,violation_code)) |>
+  distinct(cafeteria_id, inspection_date, violation_code) |>
+  mutate(present = 1) |>
+  pivot_wider(
+    names_from = violation_code,
+    values_from = present,
+    values_fill = 0)
+
+occurrence =
+  analysis |>
+  select(cafeteria_id, inspection_date) |>
+  left_join(
+    occurrence,
+    by = c("cafeteria_id", "inspection_date")) |>
+  mutate(
+    across(
+      all_of(pull(top10_critical,violation_code)),
+      ~ replace_na(.x, 0)
+    )
+  )
+```
+
+```{r}
+# Rename for visualization
+violation_rename = c(
+  "04L" = "Mice",
+  "02G" = "Cold food temperature",
+  "06C" = "Contamination protection",
+  "04N" = "Flies and other pests",
+  "04A" = "Missing food safety certificate",
+  "02B" = "Hot food temperature",
+  "04M" = "Cockroaches",
+  "06D" = "Food contact surface sanitation",
+  "05D" = "Handwashing facilities",
+  "06F" = "Wiping cloth storage"
+)
+
+# Calculate co-occurrence frequencies
+violation_matrix =
+  occurrence |>
+  select(all_of(pull(top10_critical,violation_code))) |>
+  as.matrix()
+
+occurrence_counts =
+  crossprod(violation_matrix)
+
+# Convert the matrix into long format
+occurrence_long =
+  occurrence_counts |>
+  as.data.frame() |>
+  rownames_to_column("violation_1") |>
+  pivot_longer(
+    cols = -violation_1,
+    names_to = "violation_2",
+    values_to = "frequency"
+  ) |>
+  filter(violation_1 != violation_2)
+
+# Heatmap
+# I knew this type of plot it's called Co-occurrence Heatmap, but damn I forgot how to write the code. Following codes are referenced from https://r-graph-gallery.com/79-levelplot-with-ggplot2.
+ggplot(
+  occurrence_long,
+  aes(x = violation_1, y = violation_2, fill = frequency)
+) +
+  geom_tile() +
+  geom_text(aes(label = frequency)) +
+  scale_fill_gradient(low = "white", high = "steelblue") +
+  scale_x_discrete(labels = violation_rename) +
+  scale_y_discrete(labels = violation_rename) +
+  labs(
+    title = "Co-occurrence of Critical Violations",
+    x = NULL,
+    y = NULL,
+    fill = "Frequency"
+  ) +
+  coord_equal() +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+
+# This is exactly the pattern I wanted to show, but the plot itself doesn't look very good...NVM I don't really know how to make it look better. Readable!
+```
+Mice appear to co-occur frequently with several other critical violations, especially flies and other pests (111), contamination protection problems (104), and improper cold food temperatures (98).
+
+Analyze Question: Group comparisons (by borough and school type) of violation counts and types.
+Side-by-side bar charts
+```{r}
+# Too many violation types so I only did for the most critical 10s.
+violation_comparison =
+  occurrence |>
+  left_join(
+    analysis |>
+      select(cafeteria_id, inspection_date, borough, school_sector),
+    by = c("cafeteria_id", "inspection_date")) |>
+  pivot_longer(
+    cols = all_of(pull(top10_critical,violation_code)),
+    names_to = "violation_code",
+    values_to = "present") |>
+  group_by(borough, school_sector, violation_code) |>
+  summarize(
+    percentage = mean(present) * 100) |>
+  ungroup()
+
+violation_comparison |>
+  ggplot(
+    aes(
+      x = percentage,
+      y = violation_code,
+      fill = school_sector
+    )
+  ) +
+  geom_col(position = "dodge") +
+  facet_wrap(~ borough) +
+  scale_y_discrete(labels = violation_rename) +
+  labs(
+    title = "Critical Violation Patterns by Borough and School Type",
+    x = "Percentage of Inspections (%)",
+    y = NULL,
+    fill = "School Type"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+# Visualization of this plot is not that great either...Might be a little too much information presented at once. No idea on how to improve it :(
+```
+We found that private school cafeterias had higher percentages of inspections with most types of critical violations across all five boroughs, particularly those related to food temperature, contamination protection, and food contact surface sanitation. And there are some interesting exceptions, like mouse-related violations were more common in public school cafeterias in the Bronx, while cockroach-related violations were more common in public school cafeterias in Queens. We also observed some borough-specific patterns, such as relatively frequent wiping cloth storage violations in private schools on Staten Island and missing food safety certificates in private schools in Queens.
