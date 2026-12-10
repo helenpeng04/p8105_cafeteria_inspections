@@ -95,11 +95,6 @@ cafeteria_summary  |>
 
 ```
 
-Mapping of cafeteria locations across all boroughs and coloring by total number of violations. 
-
-* Most cafeterias were purple, indicating that most cafeterias had very few violations
-* The few cafeterias with higher violations seem to be located in Brooklyn
-
 We will explore more of these findings in greater depth throughout this project. 
 
 ## Two-Minute Screencast

@@ -78,8 +78,8 @@ inspection_df |>
     ## ℹ Output is grouped by borough.
     ## ℹ Use `summarise(.groups = "drop_last")` to silence this
     ##   message.
-    ## ℹ Use `summarise(.by = c(borough, month))` for per-operation
-    ##   grouping (`?dplyr::dplyr_by`) instead.
+    ## ℹ Use `summarise(.by = c(borough, month))` for
+    ##   per-operation grouping (`?dplyr::dplyr_by`) instead.
 
 <img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-3-1.png" alt="" width="90%" />
 
@@ -168,8 +168,8 @@ violations |>
     ## ℹ Output is grouped by year.
     ## ℹ Use `summarise(.groups = "drop_last")` to silence this
     ##   message.
-    ## ℹ Use `summarise(.by = c(year, severity))` for per-operation
-    ##   grouping (`?dplyr::dplyr_by`) instead.
+    ## ℹ Use `summarise(.by = c(year, severity))` for
+    ##   per-operation grouping (`?dplyr::dplyr_by`) instead.
 
 | year       |  AV |    C |  CH |  CP |    G |  NV |
 |:-----------|----:|-----:|----:|----:|-----:|----:|
