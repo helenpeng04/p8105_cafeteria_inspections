@@ -19,6 +19,13 @@ We analyzed 7,900 New York City school cafeteria inspections from January
 2025 through November 25, 2026. We examined what inspectors cited most
 often and how their findings varied by borough, school sector, and month.
 
+## What we found
+
+- **Critical violations were more common in private cafeteria inspections.** Inspectors cited at least one critical violation in 51.6% of private inspections and 27.5% of public inspections. The gap was present in all five boroughs.
+- **Evidence of mice was the most frequently cited critical violation.** Inspectors recorded 1,006 citations for evidence of mice or live mice.
+
+[Explore the public–private comparison](pp.html) · [See the most common violations](violation.html)
+
 ## Individual Cafeteria Locations Map
 
 ```{r include=FALSE}
@@ -95,6 +102,7 @@ cafeteria_summary  |>
 
 ```
 
+Each dot represents one cafeteria. Click a dot to see its inspection and violation counts. The colors show the total number of violations recorded during the study period, so consider how often a cafeteria was inspected when comparing locations.
 
 ## Two-Minute Screencast
 
