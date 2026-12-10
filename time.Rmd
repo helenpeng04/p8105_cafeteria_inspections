@@ -85,11 +85,6 @@ Given that the number of inspections varied over time and we had incomplete data
 
 ## Proportion of Inspections with Critical Violations by Borough and School Type
 
-- shows borough's monthly share of inspections with at least one critical violation
-- looks like brooklyn has the largest proportion, with manhattan surpassing brooklyn near end of 2026
-- private schools have a larger share of inspections with a critical violation than public schools almost every month
-- **number of inspections per public vs private school, are some schools are inspected more often and that's what causing the private school proportion with critical violation; if violation, then more repeat inspections (of those who have violations, how many months later was their next inspection)**
-
 ```{r echo=FALSE}
 inspection_df |> 
   group_by(borough, month) |> 
@@ -121,6 +116,11 @@ inspection_df |>
     x = "Month", y = "Proportion with Critical Violation", 
     color = "School Sector") 
 ```
+
+- shows borough's monthly share of inspections with at least one critical violation
+- looks like brooklyn has the largest proportion, with manhattan surpassing brooklyn near end of 2026
+- private schools have a larger share of inspections with a critical violation than public schools almost every month
+- **number of inspections per public vs private school, are some schools are inspected more often and that's what causing the private school proportion with critical violation; if violation, then more repeat inspections (of those who have violations, how many months later was their next inspection)**
 
 ## Top Five Proportion of Critical Violation Codes Over Time
 
