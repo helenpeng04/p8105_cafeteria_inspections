@@ -6,6 +6,8 @@ output:
     toc_float: true
 ---
 
+In this section, temporal trends of critical violations are explored by various groupings including borough, school sector, and frequency.
+
 ```{r setup, include=FALSE}
 library(tidyverse)
 
@@ -39,15 +41,24 @@ inspection_df =
       TRUE ~ "Private"))
 ```
 
-## Inspections per month (Yuyi_temporal_trends)
+## Inspections Per Month (Yuyi_temporal_trends)
 
-- counts vary from 145 to 522 a month, with fewer inspections in late summer (also because november 2026 count data is not yet complete), so decided to use proportions
-- **write knit::knitr later**
+First, we determine the number of inspections per month. 
 
 ```{r}
 inspection_df |> 
-  count(month, name = "n_inspections")
+  count(month, name = "n_inspections") |>
+  slice_max(n_inspections, n = 10) |> 
+  mutate(month = format(month, "%B %Y")) |> 
+  knitr::kable(
+    col.names = c("Month", "Inspections"),
+    caption = "Ten months with the most inspections"
+  )
 ```
+
+
+- counts vary from 145 to 522 a month, with fewer inspections in late summer (also because november 2026 count data is not yet complete), so decided to use proportions
+- **write knit::knitr later**
 
 ## Proportion of inspections with critical violations by borough and by school type (Yuyi_temporal_trends)
 

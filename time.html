@@ -366,31 +366,78 @@ div.tocify {
 </div>
 
 
+<p>In this section, temporal trends of critical violations are explored
+by various groupings including borough, school sector, and
+frequency.</p>
 <div id="inspections-per-month-yuyi_temporal_trends"
 class="section level2">
-<h2>Inspections per month (Yuyi_temporal_trends)</h2>
+<h2>Inspections Per Month (Yuyi_temporal_trends)</h2>
+<p>First, we determine the number of inspections per month.</p>
+<pre class="r"><code>inspection_df |&gt; 
+  count(month, name = &quot;n_inspections&quot;) |&gt;
+  slice_max(n_inspections, n = 10) |&gt; 
+  mutate(month = format(month, &quot;%B %Y&quot;)) |&gt; 
+  knitr::kable(
+    col.names = c(&quot;Month&quot;, &quot;Inspections&quot;),
+    caption = &quot;Ten months with the most inspections&quot;
+  )</code></pre>
+<table>
+<caption>Ten months with the most inspections</caption>
+<thead>
+<tr class="header">
+<th align="left">Month</th>
+<th align="right">Inspections</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">March 2026</td>
+<td align="right">522</td>
+</tr>
+<tr class="even">
+<td align="left">July 2026</td>
+<td align="right">485</td>
+</tr>
+<tr class="odd">
+<td align="left">June 2025</td>
+<td align="right">479</td>
+</tr>
+<tr class="even">
+<td align="left">May 2026</td>
+<td align="right">462</td>
+</tr>
+<tr class="odd">
+<td align="left">May 2025</td>
+<td align="right">447</td>
+</tr>
+<tr class="even">
+<td align="left">October 2026</td>
+<td align="right">416</td>
+</tr>
+<tr class="odd">
+<td align="left">July 2025</td>
+<td align="right">413</td>
+</tr>
+<tr class="even">
+<td align="left">October 2025</td>
+<td align="right">398</td>
+</tr>
+<tr class="odd">
+<td align="left">June 2026</td>
+<td align="right">383</td>
+</tr>
+<tr class="even">
+<td align="left">March 2025</td>
+<td align="right">382</td>
+</tr>
+</tbody>
+</table>
 <ul>
 <li>counts vary from 145 to 522 a month, with fewer inspections in late
 summer (also because november 2026 count data is not yet complete), so
 decided to use proportions</li>
 <li><strong>write knit::knitr later</strong></li>
 </ul>
-<pre class="r"><code>inspection_df |&gt; 
-  count(month, name = &quot;n_inspections&quot;)</code></pre>
-<pre><code>## # A tibble: 23 × 2
-##    month      n_inspections
-##    &lt;date&gt;             &lt;int&gt;
-##  1 2025-01-01           251
-##  2 2025-02-01           282
-##  3 2025-03-01           382
-##  4 2025-04-01           357
-##  5 2025-05-01           447
-##  6 2025-06-01           479
-##  7 2025-07-01           413
-##  8 2025-08-01           203
-##  9 2025-09-01           254
-## 10 2025-10-01           398
-## # ℹ 13 more rows</code></pre>
 </div>
 <div
 id="proportion-of-inspections-with-critical-violations-by-borough-and-by-school-type-yuyi_temporal_trends"
@@ -427,10 +474,9 @@ was their next inspection)</strong></li>
 <pre><code>## `summarise()` has regrouped the output.
 ## ℹ Summaries were computed grouped by borough and month.
 ## ℹ Output is grouped by borough.
-## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this
-##   message.
-## ℹ Use `summarise(.by = c(borough, month))` for
-##   per-operation grouping (`?dplyr::dplyr_by`) instead.</code></pre>
+## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
+## ℹ Use `summarise(.by = c(borough, month))` for per-operation grouping
+##   (`?dplyr::dplyr_by`) instead.</code></pre>
 <p><img src="time_files/figure-html/unnamed-chunk-2-1.png" alt="" width="90%" /></p>
 <pre class="r"><code>inspection_df |&gt; 
   group_by(school_sector, month) |&gt; 
@@ -447,13 +493,11 @@ was their next inspection)</strong></li>
     x = &quot;Month&quot;, y = &quot;Proportion with Critical Violation&quot;, 
     color = &quot;School Sector&quot;) </code></pre>
 <pre><code>## `summarise()` has regrouped the output.
-## ℹ Summaries were computed grouped by school_sector and
-##   month.
+## ℹ Summaries were computed grouped by school_sector and month.
 ## ℹ Output is grouped by school_sector.
-## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this
-##   message.
-## ℹ Use `summarise(.by = c(school_sector, month))` for
-##   per-operation grouping (`?dplyr::dplyr_by`) instead.</code></pre>
+## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
+## ℹ Use `summarise(.by = c(school_sector, month))` for per-operation grouping
+##   (`?dplyr::dplyr_by`) instead.</code></pre>
 <p><img src="time_files/figure-html/unnamed-chunk-2-2.png" alt="" width="90%" /></p>
 </div>
 <div
