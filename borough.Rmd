@@ -1,0 +1,419 @@
+---
+title: "Borough"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(broom)
+library(lubridate)
+library(leaflet)
+
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE
+)
+
+source("clean_data.R")
+
+cafeteria_data = clean_cafeteria_data()
+
+violations = cafeteria_data$violations
+inspections = cafeteria_data$inspections
+
+# Hyder's
+fmt_pct = scales::label_percent(accuracy = 0.1)
+
+comparison_data =
+  inspections |>
+  mutate(
+    school_sector = case_when(
+      site_type == "FSE (Public School Cafeteria)" ~ "Public",
+      str_starts(site_type, fixed("FSE (Private School Cafeteria")) ~ "Private"
+    ),
+    school_sector = factor(school_sector, levels = c("Public", "Private"))
+  ) |>
+  filter(!is.na(school_sector))
+
+bar_blue = "#28658A"
+bar_gray = "#DDE4EA"
+
+chart_theme =
+  theme_minimal(base_size = 12) +
+  theme(panel.grid.minor = element_blank())
+
+# Astrid's
+analysis =
+  inspections |>
+  mutate(
+    school_sector = case_when(
+      site_type == "FSE (Public School Cafeteria)" ~ "Public",
+      str_starts(site_type, fixed("FSE (Private School Cafeteria")) ~ "Private",
+      TRUE ~ NA_character_
+    ),
+    school_sector = factor(
+      school_sector,
+      levels = c("Public", "Private")
+    ),
+    borough = factor(borough),
+    year = factor(year(inspection_date)),
+    month = month(inspection_date, label = TRUE)) |>
+  filter(
+    !is.na(cafeteria_id),
+    !is.na(borough),
+    !is.na(school_sector))
+```
+
+## Map (Helen_maps): 
+
+- critical violation rates by borough
+- A borough-level map, shading each borough according to its proportion of inspections with critical violations.
+- Does the number of inspections correlate with less critical violations?
+
+```{r}
+critical_rates =
+  inspections |>
+  mutate(
+    borough = toupper(borough)
+  ) |>
+  group_by(borough) |>
+  summarize(
+    n_inspections = n(),
+    n_critical = sum(has_critical),
+    critical_rate = n_critical / n_inspections,
+    .groups = "drop"
+  )
+
+# Retrieve NYC borough boundaries
+borough_boundaries =
+  tigris::counties(state = "NY", cb = TRUE) |>
+  filter(NAME %in% c(
+    "Bronx", "Kings", "New York", "Queens", "Richmond"
+  )) |>
+  mutate(
+    borough = case_when(
+      NAME == "Bronx" ~ "BRONX",
+      NAME == "Kings" ~ "BROOKLYN",
+      NAME == "New York" ~ "MANHATTAN",
+      NAME == "Queens" ~ "QUEENS",
+      NAME == "Richmond" ~ "STATEN ISLAND"
+    )
+  ) |>
+  left_join(critical_rates, by = "borough")
+
+pal = colorNumeric(
+  palette = "viridis",
+  domain = pull(borough_boundaries,critical_rate)
+)
+
+borough_boundaries |>
+  leaflet() |>
+  addTiles() |>
+  addPolygons(
+    fillColor = ~pal(critical_rate),
+    fillOpacity = 0.7,
+    color = "white",
+    weight = 2,
+    opacity = 1,
+    popup = ~str_c(
+      "<b>", borough, "</b>",
+      "<br>Number of Inspections: ", n_inspections,
+      "<br>Critical Inspections: ", n_critical,
+      "<br>Critical Violation Rate: ",
+      scales::percent(critical_rate, accuracy = 0.01)
+    ),
+    highlightOptions = highlightOptions(
+      weight = 4,
+      color = "black",
+      bringToFront = TRUE
+    )
+  ) |>
+  addLegend(
+    pal = pal,
+    values = ~critical_rate,
+    title = "Critical Violation Rate",
+    position = "bottomright",
+    labFormat = labelFormat(
+      transform = function(x) 100 * x,
+      suffix = "%"
+    )
+  )
+```
+
+## Public and private school cafeteria inspections within each borough (Hyder_borough_school_comparison)
+
+- inspections with at least 1 critical n/N
+- Private inspections make up a higher % of Brooklyn’s and Manhattan's inspections, so part of the difference between boroughs reflects school type.
+
+```{r borough-sector-table}
+borough_sector =
+  comparison_data |>
+  group_by(borough, school_sector) |>
+  summarize(
+    n_inspections = n(),
+    n_critical = sum(has_critical),
+    proportion_critical = n_critical / n_inspections,
+    .groups = "drop"
+  )
+
+borough_gaps =
+  borough_sector |>
+  mutate(
+    result = sprintf(
+      "%.1f%% (%s/%s)",
+      100 * proportion_critical,
+      scales::comma(n_critical),
+      scales::comma(n_inspections)
+    )
+  ) |>
+  select(borough, school_sector, result, n_inspections, proportion_critical) |>
+  pivot_wider(
+    names_from = school_sector,
+    values_from = c(result, n_inspections, proportion_critical)
+  ) |>
+  mutate(gap = 100 * (proportion_critical_Private - proportion_critical_Public))
+
+bronx = borough_gaps |> filter(borough == "Bronx")
+staten_island = borough_gaps |> filter(borough == "Staten Island")
+brooklyn = borough_gaps |> filter(borough == "Brooklyn")
+```
+
+```{r borough-sector-plot, fig.width=9, fig.height=5}
+borough_sector |>
+  transmute(
+    borough,
+    school_sector,
+    n_inspections,
+    `At least one critical violation` = n_critical,
+    `No critical violation` = n_inspections - n_critical
+  ) |>
+  pivot_longer(
+    cols = c(`At least one critical violation`, `No critical violation`),
+    names_to = "outcome",
+    values_to = "n"
+  ) |>
+  mutate(
+    bar_label = if_else(
+      outcome == "At least one critical violation",
+      fmt_pct(n / n_inspections),
+      ""
+    )
+  ) |>
+  ggplot(aes(x = school_sector, y = n, fill = outcome)) +
+  geom_col(position = position_fill(reverse = TRUE), width = 0.62) +
+  geom_text(
+    aes(label = bar_label),
+    position = position_fill(vjust = 0.5, reverse = TRUE),
+    color = "white",
+    size = 3.5
+  ) +
+  facet_wrap(~ borough, nrow = 2, axes = "all_x", axis.labels = "all_x") +
+  scale_y_continuous(
+    labels = scales::label_percent(),
+    breaks = seq(0, 1, by = 0.25),
+    expand = expansion(mult = c(0, 0.04))
+  ) +
+  scale_fill_manual(
+    values = c(
+      "At least one critical violation" = bar_blue,
+      "No critical violation" = bar_gray
+    )
+  ) +
+  labs(x = NULL, y = "Percentage of inspections", fill = NULL) +
+  chart_theme +
+  theme(
+    panel.grid.major.x = element_blank(),
+    legend.position = "bottom"
+  )
+```
+
+In all five boroughs, critical violations were cited in a higher share of private than public school cafeteria inspections. The gap ranged from `r sprintf("%.1f", pull(bronx,gap))` percentage points in the Bronx to `r sprintf("%.1f", pull(staten_island,gap))` in Staten Island, with Brooklyn close behind at `r sprintf("%.1f", pull(brooklyn,gap))`. Staten Island had `r scales::comma(pull(staten_island,n_inspections_Private))` private cafeteria inspections, compared with `r scales::comma(pull(brooklyn,n_inspections_Private))` in Brooklyn. Because the analysis counts inspection visits, cafeterias inspected more often contribute more to these percentages.
+
+
+## Side-by-side bar charts (Astrid_statistical analysis): 
+
+- group comparisons (by borough and school type) of violation counts and types 
+- Analyze Question: Group comparisons (by borough and school type) of violation counts and types.
+Side-by-side bar charts
+
+```{r, include=FALSE}
+# Lin's code: 
+critical_violations = violations |>
+  filter(is_critical, !is.na(violation_code))
+
+critical_counts = critical_violations |>
+  count(violation_code, name = "n_citations") |>
+  arrange(desc(n_citations), violation_code)
+
+top10_critical = critical_counts |>
+  slice_head(n = 10)
+
+# Convert the top 10 critical violation codes into binary variables at the inspection level (1 = violation presence, 0 = absence).
+occurrence =
+  critical_violations |>
+  filter(violation_code %in% pull(top10_critical,violation_code)) |>
+  distinct(cafeteria_id, inspection_date, violation_code) |>
+  mutate(present = 1) |>
+  pivot_wider(
+    names_from = violation_code,
+    values_from = present,
+    values_fill = 0)
+
+occurrence =
+  analysis |>
+  select(cafeteria_id, inspection_date) |>
+  left_join(
+    occurrence,
+    by = c("cafeteria_id", "inspection_date")) |>
+  mutate(
+    across(
+      all_of(pull(top10_critical,violation_code)),
+      ~ replace_na(.x, 0)
+    )
+  )
+  
+# Rename for visualization
+violation_rename = c(
+  "04L" = "Mice",
+  "02G" = "Cold food temperature",
+  "06C" = "Contamination protection",
+  "04N" = "Flies and other pests",
+  "04A" = "Missing food safety certificate",
+  "02B" = "Hot food temperature",
+  "04M" = "Cockroaches",
+  "06D" = "Food contact surface sanitation",
+  "05D" = "Handwashing facilities",
+  "06F" = "Wiping cloth storage"
+)
+```
+
+```{r}
+# Too many violation types so I only did for the most critical 10s.
+violation_comparison =
+  occurrence |>
+  left_join(
+    analysis |>
+      select(cafeteria_id, inspection_date, borough, school_sector),
+    by = c("cafeteria_id", "inspection_date")) |>
+  pivot_longer(
+    cols = all_of(pull(top10_critical,violation_code)),
+    names_to = "violation_code",
+    values_to = "present") |>
+  group_by(borough, school_sector, violation_code) |>
+  summarize(
+    percentage = mean(present) * 100) |>
+  ungroup()
+
+violation_comparison |>
+  ggplot(
+    aes(
+      x = percentage,
+      y = violation_code,
+      fill = school_sector
+    )
+  ) +
+  geom_col(position = "dodge") +
+  facet_wrap(~ borough) +
+  scale_y_discrete(labels = violation_rename) +
+  labs(
+    title = "Critical Violation Patterns by Borough and School Type",
+    x = "Percentage of Inspections (%)",
+    y = NULL,
+    fill = "School Type"
+  ) +
+  theme_minimal() +
+  theme(legend.position = "bottom")
+
+# Visualization of this plot is not that great either...Might be a little too much information presented at once. No idea on how to improve it :(
+```
+
+We found that private school cafeterias had higher percentages of inspections with most types of critical violations across all five boroughs, particularly those related to food temperature, contamination protection, and food contact surface sanitation. And there are some interesting exceptions, like mouse-related violations were more common in public school cafeterias in the Bronx, while cockroach-related violations were more common in public school cafeterias in Queens. We also observed some borough-specific patterns, such as relatively frequent wiping cloth storage violations in private schools on Staten Island and missing food safety certificates in private schools in Queens.
+
+## Welch anova test + table (Lin_statistical_analysis): 
+
+- does the mean number of violations per inspection, averaged first within each cafeteria, differ across the five boroughs?
+
+```{r}
+inspections = cafeteria_data$inspections
+cafeteria_means = inspections |>
+  group_by(borough, cafeteria_id) |>
+  summarize(
+    mean_violations = mean(n_violations),
+    .groups = "drop"
+  )
+
+borough_summary = cafeteria_means |>
+  group_by(borough) |>
+  summarize(
+    n_cafeterias = n(),
+    borough_mean = mean(mean_violations),
+    sd_violations = sd(mean_violations),
+    .groups = "drop"
+  )
+
+knitr::kable(
+  borough_summary,
+  digits = 2,
+  col.names = c("Borough", "Cafeterias", "Mean violations", "SD")
+)
+
+borough_test = oneway.test(
+  mean_violations ~ borough,
+  data = cafeteria_means,
+  var.equal = FALSE
+)
+```
+
+```{r borough-welch-results, echo=FALSE}
+f_stat = unname(borough_test[["statistic"]])
+test_df = borough_test[["parameter"]]
+df_num = test_df[["num df"]]
+df_den = test_df[["denom df"]]
+p_value = borough_test[["p.value"]]
+
+p_label = if (p_value < 0.001) {
+    "< 0.001"
+} else {
+  paste("=", format.pval(p_value, digits = 3))
+}
+
+test_results = tibble::tibble(
+  Test = "Welch one-way ANOVA",
+  `F statistic` = sprintf("%.2f", f_stat),
+  `Numerator df` = df_num,
+  `Denominator df` = sprintf("%.2f", df_den),
+  `p-value` = format.pval(p_value, digits = 3, eps = 0.001)
+)
+
+knitr::kable(
+  test_results,
+  caption = "Welch ANOVA for mean violation counts across NYC boroughs"
+)
+
+highest_borough = borough_summary |>
+  slice_max(borough_mean, n = 1, with_ties = FALSE)
+
+lowest_borough = borough_summary |>
+  slice_min(borough_mean, n = 1, with_ties = FALSE)
+
+test_conclusion = if (p_value < 0.05) {
+  "The test provided evidence that mean violation counts differed across boroughs."
+} else {
+  "The test provided insufficient evidence that mean violation counts differed across boroughs."
+}
+```
+
+The highest observed mean was in **`r highest_borough |> pull(borough)`**
+(`r sprintf("%.2f", highest_borough |> pull(borough_mean))` violations per
+inspection), and the lowest was in **`r lowest_borough |> pull(borough)`**
+(`r sprintf("%.2f", lowest_borough |> pull(borough_mean))` violations per
+inspection). Welch's ANOVA yielded an F statistic of
+`r sprintf("%.2f", f_stat)`, with `r df_num` and
+`r sprintf("%.2f", df_den)` degrees of freedom
+(*p* `r p_label`). `r test_conclusion` Because this comparison pooled public
+and private cafeterias, differences in the mix of permit types may partly
+explain the observed borough differences.

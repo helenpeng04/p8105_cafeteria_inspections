@@ -7,6 +7,14 @@ navbar:
       href: index.html
     - text: "Data & Methods"
       href: data.html
+    - text: "Cited Violations"
+      href: violation.html
+    - text: "Public vs Private"
+      href: pp.html
+    - text: "Boroughs"
+      href: borough.html
+    - text: "Trends Over Time"
+      href: time.html
     - text: "Findings"
       href: findings.html
     - text: "Final Report"

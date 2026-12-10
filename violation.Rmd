@@ -1,0 +1,213 @@
+---
+title: "Cited Violations"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(broom)
+library(lubridate)
+
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE
+)
+
+source("clean_data.R")
+
+cafeteria_data = clean_cafeteria_data()
+
+violations = cafeteria_data$violations
+inspections = cafeteria_data$inspections
+
+analysis =
+  inspections |>
+  mutate(
+    school_sector = case_when(
+      site_type == "FSE (Public School Cafeteria)" ~ "Public",
+      str_starts(site_type, fixed("FSE (Private School Cafeteria")) ~ "Private",
+      TRUE ~ NA_character_
+    ),
+    school_sector = factor(
+      school_sector,
+      levels = c("Public", "Private")
+    ),
+    borough = factor(borough),
+    year = factor(year(inspection_date)),
+    month = month(inspection_date, label = TRUE)) |>
+  filter(
+    !is.na(cafeteria_id),
+    !is.na(borough),
+    !is.na(school_sector))
+```
+## Top critical violation codes (Lin_statistical_analysis): 
+
+- 04L has largest number of violations + descriptions cited critical violation codes
+- These are violation codes + severity; do we want to keep them together or separate*
+
+```{r top-critical-violations, echo=FALSE, fig.width=8, fig.height=5.5}
+critical_violations = violations |>
+  filter(is_critical, !is.na(violation_code))
+
+critical_counts = critical_violations |>
+  count(violation_code, name = "n_citations") |>
+  arrange(desc(n_citations), violation_code)
+
+top10_critical = critical_counts |>
+  slice_head(n = 10)
+
+citation_counts = setNames(
+  pull(critical_counts,n_citations),
+  pull(critical_counts,violation_code)
+)
+```
+
+## Top critical violation codes bar chart (Lin_statistical_analysis):
+
+```{r echo = FALSE}
+top10_critical |>
+  mutate(violation_code = fct_rev(fct_inorder(violation_code))) |>
+  ggplot(aes(x = n_citations, y = violation_code)) +
+  geom_col(fill = "#28658A", width = 0.75) +
+  scale_x_continuous(labels = scales::label_comma()) +
+  labs(
+    x = "Number of citations",
+    y = "Violation code"
+  ) +
+  theme_minimal() +
+  theme(panel.grid.major.y = element_blank())
+```
+
+## Descriptions cited critical violation codes (Lin_statistical_analysis):
+
+```{r top10-violation-descriptions, echo=FALSE}
+violation_labels = critical_violations |>
+  semi_join(top10_critical, by = "violation_code") |>
+  filter(!is.na(violation_description)) |>
+  count(violation_code, violation_description, name = "n_description") |>
+  arrange(violation_code, desc(n_description), violation_description) |>
+  distinct(violation_code, .keep_all = TRUE) |>
+  select(violation_code, violation_description)
+
+top10_critical |>
+  left_join(violation_labels, by = "violation_code") |>
+  select(violation_code, violation_description) |>
+  knitr::kable(
+    col.names = c("Violation code", "Description"),
+  )
+```
+
+Evidence of mice or the presence of live mice (04L) was the most frequently cited critical violation, with `r scales::comma(citation_counts[["04L"]])` citations. It was cited more than twice as often as either cold food held above required temperatures (02G, `r scales::comma(citation_counts[["02G"]])` citations) or inadequate protection of food, supplies, or equipment from contamination (06C, `r scales::comma(citation_counts[["06C"]])` citations).
+
+Other frequently cited violations involved flies or other nuisance pests (04N), live cockroaches (04M), and hot food held below the required temperature (02B). Together, these findings show that pest activity and improper holding temperatures appeared repeatedly among the most frequently cited critical violations. Since a cafeteria can be inspected and cited more than once, the counts describe how often violations were recorded during the study period.
+
+## Co-occurrence of critical violations (Astrid_statistical analysis): overlapping and dependency between critical violations
+
+Analyzed question: Co-occurrence Analysis of Critical Violations.
+I was really interested in like "if a cafeteria has a mouse problem, would it also be more likely to have cockroaches? Or no effect?", so I did this co-occurrence overlapping analysis.
+```{r}
+# Lin's code: 
+critical_violations = violations |>
+  filter(is_critical, !is.na(violation_code))
+
+critical_counts = critical_violations |>
+  count(violation_code, name = "n_citations") |>
+  arrange(desc(n_citations), violation_code)
+
+top10_critical = critical_counts |>
+  slice_head(n = 10)
+
+# Convert the top 10 critical violation codes into binary variables at the inspection level (1 = violation presence, 0 = absence).
+occurrence =
+  critical_violations |>
+  filter(violation_code %in% pull(top10_critical,violation_code)) |>
+  distinct(cafeteria_id, inspection_date, violation_code) |>
+  mutate(present = 1) |>
+  pivot_wider(
+    names_from = violation_code,
+    values_from = present,
+    values_fill = 0)
+
+occurrence =
+  analysis |>
+  select(cafeteria_id, inspection_date) |>
+  left_join(
+    occurrence,
+    by = c("cafeteria_id", "inspection_date")) |>
+  mutate(
+    across(
+      all_of(pull(top10_critical,violation_code)),
+      ~ replace_na(.x, 0)
+    )
+  )
+```
+
+## Co-occurence of critical violations heatmap (Astrid_statistical_analysi.Rmd)
+
+```{r}
+# Rename for visualization
+violation_rename = c(
+  "04L" = "Mice",
+  "02G" = "Cold food temperature",
+  "06C" = "Contamination protection",
+  "04N" = "Flies and other pests",
+  "04A" = "Missing food safety certificate",
+  "02B" = "Hot food temperature",
+  "04M" = "Cockroaches",
+  "06D" = "Food contact surface sanitation",
+  "05D" = "Handwashing facilities",
+  "06F" = "Wiping cloth storage"
+)
+
+# Calculate co-occurrence frequencies
+violation_matrix =
+  occurrence |>
+  select(all_of(pull(top10_critical,violation_code))) |>
+  as.matrix()
+
+occurrence_counts =
+  crossprod(violation_matrix)
+
+# Convert the matrix into long format
+occurrence_long =
+  occurrence_counts |>
+  as.data.frame() |>
+  rownames_to_column("violation_1") |>
+  pivot_longer(
+    cols = -violation_1,
+    names_to = "violation_2",
+    values_to = "frequency"
+  ) |>
+  filter(violation_1 != violation_2)
+
+# Heatmap
+# I knew this type of plot it's called Co-occurrence Heatmap, but damn I forgot how to write the code. Following codes are referenced from https://r-graph-gallery.com/79-levelplot-with-ggplot2.
+ggplot(
+  occurrence_long,
+  aes(x = violation_1, y = violation_2, fill = frequency)
+) +
+  geom_tile() +
+  geom_text(aes(label = frequency)) +
+  scale_fill_gradient(low = "white", high = "steelblue") +
+  scale_x_discrete(labels = violation_rename) +
+  scale_y_discrete(labels = violation_rename) +
+  labs(
+    title = "Co-occurrence of Critical Violations",
+    x = NULL,
+    y = NULL,
+    fill = "Frequency"
+  ) +
+  coord_equal() +
+  theme_minimal() +
+  theme(
+    panel.grid = element_blank(),
+    axis.text.x = element_text(angle = 45, hjust = 1)
+  )
+
+# This is exactly the pattern I wanted to show, but the plot itself doesn't look very good...NVM I don't really know how to make it look better. Readable!
+```
+Mice appear to co-occur frequently with several other critical violations, especially flies and other pests (111), contamination protection problems (104), and improper cold food temperatures (98).
