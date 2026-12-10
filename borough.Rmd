@@ -113,7 +113,10 @@ pal = colorNumeric(
 
 borough_boundaries |>
   leaflet() |>
-  addTiles() |>
+  addTiles(
+  urlTemplate = "https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+  attribution = '&copy; OpenStreetMap contributors'
+  ) |> 
   addPolygons(
     fillColor = ~pal(critical_rate),
     fillOpacity = 0.7,

@@ -474,9 +474,16 @@ was their next inspection)</strong></li>
 <pre><code>## `summarise()` has regrouped the output.
 ## ℹ Summaries were computed grouped by borough and month.
 ## ℹ Output is grouped by borough.
+<<<<<<< HEAD
 ## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
 ## ℹ Use `summarise(.by = c(borough, month))` for per-operation grouping
 ##   (`?dplyr::dplyr_by`) instead.</code></pre>
+=======
+## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this
+##   message.
+## ℹ Use `summarise(.by = c(borough, month))` for per-operation
+##   grouping (`?dplyr::dplyr_by`) instead.</code></pre>
+>>>>>>> 50a3647d1b98d3659f6e7208dcb58dbf2f7a11c9
 <p><img src="time_files/figure-html/unnamed-chunk-2-1.png" alt="" width="90%" /></p>
 <pre class="r"><code>inspection_df |&gt; 
   group_by(school_sector, month) |&gt; 

@@ -25,17 +25,14 @@ often and how their findings varied by borough, school sector, and month.
 - Most cafeterias were purple, indicating that most cafeterias had very few violations   having few violations
 - The few cafeterias with higher violations seem to be located in [____]
 
-```{r setup, include=FALSE}
-knitr::opts_chunk$set(echo = FALSE, message = FALSE)
-library(tidyverse)
+```{r include=FALSE}
 library(leaflet)
 source("clean_data.R")
 cafeteria_data = clean_cafeteria_data()
-violations = cafeteria_data$violations
-inspections = cafeteria_data$inspections
+violations = cafeteria_data[["violations"]]
 ```
 
-```{r}
+```{r echo=FALSE}
 inspections = cafeteria_data[["inspections"]] |> 
   mutate(
     school_type = case_when(
@@ -57,13 +54,12 @@ cafeteria_summary =
   ) |>
   distinct(cafeteria_id, .keep_all = TRUE) 
 
-pal = colorNumeric(
-  palette = "viridis",
-  domain = pull(cafeteria_summary, n_violations)
+pal = leaflet::colorBin(
+  palette = viridis::viridis(5),
+  domain = cafeteria_summary$n_violations,
+  bins = c(0, 1, 3, 6, 11, Inf),
+  right = FALSE
 )
-
-# Maybe try the percentage; n_violation/n_inspections?? Actually no because one inspection can produce mulitple violations
-
 
 cafeteria_summary  |>
   filter(
@@ -73,7 +69,10 @@ cafeteria_summary  |>
     longitude != 0
   ) |>
   leaflet() |> 
-  addTiles() |> 
+  addTiles(
+  urlTemplate = "https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+  attribution = '&copy; OpenStreetMap contributors'
+) |> 
   addCircleMarkers(
     lng = ~longitude,
     lat = ~latitude,
@@ -87,16 +86,17 @@ cafeteria_summary  |>
       "<br>School Type: ", school_type,
       "<br>Number of Violations: ", n_violations,
       "<br>Number of Inspections: ", n_inspections,
-      "<br>Last Inspection Date: ",
-  as.character(last_inspection)
-      )
+      "<br>Last Inspection Date: ", as.character(last_inspection)
+    )
   ) |>
   addLegend(
-    pal = pal,
-    values = ~n_violations,
-    title = "Number of Violations",
-    position = "bottomright"
+  colors = pal(c(0, 1, 3, 6, 11)),
+  labels = c("0", "1-2", "3-5", "6–10", "11+"),
+  title = "Total violations",
+  position = "bottomright",
+  opacity = 1
   )
+
 ```
 
 ## Two-Minute Screencast

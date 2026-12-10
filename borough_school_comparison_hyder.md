@@ -66,16 +66,9 @@ more to these percentages.
 
 ![](borough_school_comparison_hyder_files/figure-gfm/public-private-regression-1.png)<!-- -->
 
-After adjusting for borough and inspection year, the odds ratio for at
-least one critical violation in private versus public cafeteria
-inspections was 2.73 (95% CI 2.47 to 3.02). The confidence intervals do
-not account for repeated inspections at the same cafeteria.
-
-![](borough_school_comparison_hyder_files/figure-gfm/unnamed-chunk-1-1.png)<!-- -->
-
-After adjustment for borough and year, private cafeteria inspections had
-about 2.7 times the odds of citing at least one critical violation and
-nearly four times the odds of citing two or more (OR 3.96, 95% CI
-3.41-4.60). Both comparisons included all inspections, including those
-with zero critical violations. Confidence intervals do not account for
-repeat inspections at the same cafeteria.
+After adjusting for borough and inspection year, private cafeteria
+inspections had 2.73 times the odds of at least one critical violation
+(95% CI 2.47 to 3.02) and 3.96 times the odds of two or more critical
+violations (95% CI 3.41 to 4.60) compared with public cafeteria
+inspections. The confidence intervals do not account for repeat
+inspections at the same cafeteria.
