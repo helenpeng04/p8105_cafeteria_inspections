@@ -59,9 +59,9 @@ monthly_counts |>
   )
 ```
 
-Monthly inspection counts ranged from `r min(monthly_counts$n_inspections)` to `r max(monthly_counts$n_inspections)` inspections.
+Monthly inspection counts ranged from `r min(monthly_counts$n_inspections)` to `r max(monthly_counts$n_inspections)` inspections. March 2026, July 2026, and June 2025 had the highest number of inspections. 
 
-We then determined the temporal trends in inspections over the study period as follows:
+We then determined the temporal trends in inspections over the study period and display them below:
 
 ```{r echo=FALSE}
 monthly_counts |>
@@ -77,10 +77,11 @@ monthly_counts |>
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
+Note: at the time of analysis, the November 2026 data collection was not yet complete.
 
+We see that in the late summer (August, September) there are fewer inspections. 
 
-- counts vary from 145 to 522 a month, with fewer inspections in late summer (also because november 2026 count data is not yet complete), so decided to use proportions
-- **write knit::knitr later**
+Given that the number of inspections varied over time and we had incomplete data for November 2026, we decided to use the proportion of inspections with critical violations moving forward. 
 
 ## Proportion of inspections with critical violations by borough and by school type (Yuyi_temporal_trends)
 
