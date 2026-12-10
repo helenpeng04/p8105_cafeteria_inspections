@@ -213,15 +213,56 @@ Each dot represents one inspected cafeteria. Colors show the total number of vio
 
 To assess whether inspection frequency differed across the five boroughs, we counted the number of visits to each cafeteria during the study period. Across the city, cafeterias averaged 3.47 inspections. Manhattan had the highest mean (3.65 visits per cafeteria), followed by Brooklyn (3.53), Queens (3.48), the Bronx (3.29), and Staten Island (3.25). The boxplot shows how inspection counts varied among individual cafeterias within each borough.
 
-![Distribution of inspection counts per cafeteria by borough.](helenpeng_maps_files/figure-html/unnamed-chunk-9-1.png)
+A Kruskal-Wallis test found that inspection counts differed across boroughs ($H$ = 56.17, df = 4, $p$ < 0.001). Seven of the ten pairwise Wilcoxon rank-sum comparisons had adjusted p-values below 0.05 after Bonferroni correction. The three comparisons above that threshold were Manhattan-Brooklyn, Brooklyn-Queens, and Bronx–Staten Island. The highest and lowest borough means differed by only 0.40 visits per cafeteria over the study period. The table below presents the Bonferroni-adjusted p-values for all pairwise comparisons.
+```{r}
+library(leaflet)
+source("clean_data.R")
+cafeteria_data = clean_cafeteria_data()
 
-A Kruskal-Wallis test found that inspection counts differed across boroughs ($H$ = 56.17, df = 4, $p$ < 0.001). Seven of the ten pairwise Wilcoxon rank-sum comparisons had adjusted p-values below 0.05 after Bonferroni correction. The three comparisons above that threshold were Manhattan-Brooklyn, Brooklyn-Queens, and Bronx–Staten Island. The highest and lowest borough means differed by only 0.40 visits per cafeteria over the study period. [See the full pairwise results](helenpeng_maps.html).
+violations = cafeteria_data[["violations"]]
+inspections = cafeteria_data[["inspections"]] |> 
+  mutate(
+    school_type = case_when(
+      site_type == "FSE (Public School Cafeteria)" ~ "Public", 
+      TRUE ~ "Private")) |> 
+  select(-site_type)
 
-We also compared inspection frequency between public and private cafeterias. Public cafeterias averaged 3.69 visits, compared with 3.07 for private cafeterias. The boxplot shows the distribution of visit counts in each sector.
 
-![Distribution of inspection counts per cafeteria by school type.](helenpeng_maps_files/figure-html/unnamed-chunk-10-1.png)
+inspection_frequency =
+  inspections |>
+  group_by(cafeteria_id, borough) |>
+  summarize(
+    n_inspections = n_distinct(inspection_date)
+  )
 
-A Wilcoxon rank-sum test found a difference between the two sectors ($W$ = 349,597, $p$ < 0.001). In practical terms, the difference in means was 0.62 visits per cafeteria over the study period. Because public cafeterias averaged more visits, we also checked whether the public-private difference in critical violations persisted among cafeterias with the same number of visits. We report those results under **Additional analysis**.
+pairwise_results = pairwise.wilcox.test(
+  x = pull(inspection_frequency, n_inspections),
+  g = pull(inspection_frequency, borough),
+  p.adjust.method = "bonferroni"
+)
+
+pairwise_table = as.data.frame(as.table(pairwise_results$p.value)) |>
+  filter(!is.na(Freq)) |>
+  mutate(
+    Comparison = paste(Var1, "–", Var2),
+    `Adjusted p-value` = ifelse(
+      Freq < 0.001,
+      formatC(Freq, format = "e", digits = 2),
+      sprintf("%.4f", Freq)
+    ),
+    Significance = ifelse(Freq < 0.05, "Significant", "Not significant")
+  ) |>
+  select(Comparison, `Adjusted p-value`, Significance)
+
+knitr::kable(
+  pairwise_table,
+  caption = "Pairwise Wilcoxon comparisons of inspection frequency by borough",
+  align = c("l", "c", "c")
+)
+```
+
+
+We also compared inspection frequency between public and private cafeterias. Public cafeterias averaged 3.69 visits, compared with 3.07 for private cafeterias. Wilcoxon rank-sum test found a difference between the two sectors ($W$ = 349,597, $p$ < 0.001). In practical terms, the difference in means was 0.62 visits per cafeteria over the study period. Because public cafeterias averaged more visits, we also checked whether the public-private difference in critical violations persisted among cafeterias with the same number of visits. We report those results under **Additional analysis**.
 
 ### Monthly patterns
 
