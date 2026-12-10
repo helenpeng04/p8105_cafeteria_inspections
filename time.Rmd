@@ -85,7 +85,10 @@ Given that the number of inspections varied over time and we had incomplete data
 
 ## Proportion of Inspections with Critical Violations by Borough and School Type
 
-```{r echo=FALSE}
+We next wanted to determine the change in proportion of inspections with critical violations by borough and school type over time. 
+
+First, we determined the proportion of inspections with critical violations by grouping by borough and displayed as follows: 
+```{r echo=FALSE, message=FALSE}
 inspection_df |> 
   group_by(borough, month) |> 
   summarize(
@@ -99,8 +102,15 @@ inspection_df |>
   labs(
     title = "Proportion of Inspections with Critical Violation by Borough",
     x = "Month", y = "Proportion with Critical Violation", 
-    color = "Borough") 
+    color = "Borough")
+```
 
+Brooklyn appeared to have the largest proportion towards the beggining of the study period. However, by ~ July 2026, Manhattan appeared to surpass Brooklyn. Staten Island had a few inspections without critical violations, but it is worth noting that they had the least amount of inspections out of all the boroughs are previously described (see Boroughs page). 
+
+
+Next, the proportion of inspections with critical violations by school sector (public vs private) was determined and displayed over time. 
+
+```{r echo=FALSE, message=FALSE}
 inspection_df |> 
   group_by(school_sector, month) |> 
   summarize(
@@ -115,6 +125,19 @@ inspection_df |>
     title = "Proportion of Inspections with Critical Violation by School Sector",
     x = "Month", y = "Proportion with Critical Violation", 
     color = "School Sector") 
+```
+
+Overall, private schools had the largest proportion of inspections with critical violations and that remained true for the majority of the study period. This was reversed in July 2025 where public schools were seen to have a slightly higher proportion of inspections with critical violations. 
+
+To interrogate this apparent difference further knowing that there is notable variation in month to month total inspections from the first analysis on this page, we plotted the number of inspections by sector over time. 
+
+```{r echo=FALSE, message=FALSE}
+inspection_df |> 
+  count(school_sector, month, name = "n_inspections") |> 
+  ggplot(aes(x = month, y = n_inspections, color = school_sector)) +
+  geom_point() +
+  geom_line() +
+  scale_x_date(date_labels = "%b %Y", date_breaks = "3 months")
 ```
 
 - shows borough's monthly share of inspections with at least one critical violation

@@ -443,20 +443,31 @@ id="proportion-of-inspections-with-critical-violations-by-borough-and-school-typ
 class="section level2">
 <h2>Proportion of Inspections with Critical Violations by Borough and
 School Type</h2>
-<pre><code>## `summarise()` has regrouped the output.
-## ℹ Summaries were computed grouped by borough and month.
-## ℹ Output is grouped by borough.
-## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
-## ℹ Use `summarise(.by = c(borough, month))` for per-operation grouping
-##   (`?dplyr::dplyr_by`) instead.</code></pre>
-<p><img src="time_files/figure-html/unnamed-chunk-3-1.png" alt="" width="90%" /></p>
-<pre><code>## `summarise()` has regrouped the output.
-## ℹ Summaries were computed grouped by school_sector and month.
-## ℹ Output is grouped by school_sector.
-## ℹ Use `summarise(.groups = &quot;drop_last&quot;)` to silence this message.
-## ℹ Use `summarise(.by = c(school_sector, month))` for per-operation grouping
-##   (`?dplyr::dplyr_by`) instead.</code></pre>
-<p><img src="time_files/figure-html/unnamed-chunk-3-2.png" alt="" width="90%" /></p>
+<p>We next wanted to determine the change in proportion of inspections
+with critical violations by borough and school type over time.</p>
+<p>First, we determined the proportion of inspections with critical
+violations by grouping by borough and displayed as follows:
+<img src="time_files/figure-html/unnamed-chunk-3-1.png" alt="" width="90%" /></p>
+<p>Brooklyn appeared to have the largest proportion towards the
+beggining of the study period. However, by ~ July 2026, Manhattan
+appeared to surpass Brooklyn. Staten Island had a few inspections
+without critical violations, but it is worth noting that they had the
+least amount of inspections out of all the boroughs are previously
+described (see Boroughs page).</p>
+<p>Next, the proportion of inspections with critical violations by
+school sector (public vs private) was determined and displayed over
+time.</p>
+<p><img src="time_files/figure-html/unnamed-chunk-4-1.png" alt="" width="90%" /></p>
+<p>Overall, private schools had the largest proportion of inspections
+with critical violations and that remained true for the majority of the
+study period. This was reversed in July 2025 where public schools were
+seen to have a slightly higher proportion of inspections with critical
+violations.</p>
+<p>To interrogate this apparent difference further knowing that there is
+notable variation in month to month total inspections from the first
+analysis on this page, we plotted the number of inspections by sector
+over time.</p>
+<p><img src="time_files/figure-html/unnamed-chunk-5-1.png" alt="" width="90%" /></p>
 <ul>
 <li>shows borough’s monthly share of inspections with at least one
 critical violation</li>
@@ -521,7 +532,7 @@ critical violations, by year</caption>
 or non-food areas.”</p>
 <p>We then displayed these top five proportions with more granularity
 over time using the following chart:</p>
-<p><img src="time_files/figure-html/unnamed-chunk-5-1.png" alt="" width="90%" /></p>
+<p><img src="time_files/figure-html/unnamed-chunk-7-1.png" alt="" width="90%" /></p>
 <p>From this figure, we see that <code>04L</code> “Evidence of mice or
 live mice in establishment’s food or non-food areas” decreased over the
 study period. However, the other four violations remained relatively
