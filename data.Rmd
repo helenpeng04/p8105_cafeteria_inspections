@@ -6,14 +6,14 @@ output:
     toc_float: true
 ---
 
-## Data source
+## Data Source
 
 We used the November 27, 2026 export of school cafeteria inspection records from the New York City Department of Health and Mental Hygiene (DOHMH). We restricted the analysis to inspections conducted from January 1, 2025 through November 25, 2026. Starting on January 1 gave us a complete recent calendar year, and November 25 was the latest inspection date in the export. The 2026 records therefore cover a partial calendar year.
 
 - [NYC Open Data and data dictionary](https://data.cityofnewyork.us/Health/DOHMH-School-Cafeteria-Inspections-2020-Present-/5ery-qagt)
 - [Download the November 27, 2026 CSV](<DOHMH_School_Cafeteria_Inspections_(2020-Present)_20261127.csv>)
 
-## Cleaning and defining an inspection
+## Cleaning and Defining an Inspection
 
 We standardized variable names, converted inspection dates from text to dates, and filtered the records to the study period. We extracted the inspection year for the regression models and used the year and month together to group visits for the monthly analysis.
 
@@ -21,9 +21,18 @@ The study period contained 14,214 raw rows. Because a single visit can produce s
 
 We counted a visit as having no citations when every row for that visit had a blank violation code. For 45 inspections with both a blank-code row and a coded citation, we retained the visit and counted its coded citations. Visits with no citations stayed in the denominator for inspection-level percentages.
 
-## How we classified violations
+The code used to clean our data is can be seen below:
 
-We grouped the six DOHMH severity codes observed in the study window as follows.
+<details>
+<summary>View the cleaning code (`clean_data.R`)</summary>
+```{r, echo=TRUE, eval=FALSE, code=readLines("clean_data.R")}
+```
+</details>
+<br>
+
+## How We Classified Violations
+
+We grouped the six DOHMH severity codes observed in the study window as follows:
 
 | Severity code | DOHMH description | Counts toward the critical violation outcomes |
 |---|---|---|
@@ -34,13 +43,23 @@ We grouped the six DOHMH severity codes observed in the study window as follows.
 | `AV` | Administrative violation | No |
 | `NV` | Nutrition violation | No |
 
-An inspection met the first outcome if it had at least one citation with severity `C`, `CH`, or `CP`. It met the second outcome if it had two or more **distinct critical violation codes**. Multiple citations for the same critical violation code during one visit counted once toward that second outcome. The total citation counts below include recorded citations across all severity levels.
+There were two main outcomes within this analysis. 
 
-## How we classified cafeterias
+***First Outcome:*** 
 
-We used the DOHMH permit type to group cafeterias. The public group contained inspections under the public school cafeteria permit. The private group combined the three private permit categories, including for-profit, not-for-profit, and private without a profit designation. In total, 5,423 inspections were in the public group and 2,477 were in the private group.
+An inspection met the first outcome if it had at least one citation with severity `C`, `CH`, or `CP`. 
 
-## Descriptive summary
+***Second Outcome:***
+
+An inspection met the second outcome if it had two or more **distinct critical violation codes**. 
+
+Multiple citations for the same critical violation code during one visit counted once toward that second outcome. 
+
+The total citation counts below include recorded citations across all severity levels.
+
+## Descriptive Summary
+
+We display several key measures from the data as follows:
 
 | Measure | Value |
 |---|---:|
@@ -56,8 +75,11 @@ We used the DOHMH permit type to group cafeterias. The public group contained in
 
 The citation-count summaries include visits with zero citations. Each inspection contributes once to these summaries. A cafeteria can contribute multiple visits.
 
+## How We Classified Cafeterias
 
-## How we compared inspections
+We used the DOHMH permit type to group cafeterias. The public group contained inspections under the public school cafeteria permit. The private group combined the three private permit categories, including for-profit, not-for-profit, and private without a profit designation. In total, 5,423 inspections were in the public group and 2,477 were in the private group.
+
+## How We Compared Inspections
 
 We summarized inspection findings by borough, calendar month, and cafeteria permit type. For public–private comparisons, we pooled the three private permit categories. Within each group, we divided the number of inspections that met the outcome by the total number of inspections in that group, including visits with no citations. For example, the monthly percentage for private cafeterias used all private cafeteria inspections recorded that month as its denominator.
 

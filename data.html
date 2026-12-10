@@ -327,6 +327,18 @@ div.tocify {
   <a href="data.html">Data &amp; Methods</a>
 </li>
 <li>
+  <a href="violation.html">Cited Violations</a>
+</li>
+<li>
+  <a href="pp.html">Public vs Private</a>
+</li>
+<li>
+  <a href="borough.html">Boroughs</a>
+</li>
+<li>
+  <a href="time.html">Trends Over Time</a>
+</li>
+<li>
   <a href="findings.html">Findings</a>
 </li>
 <li>
@@ -355,7 +367,7 @@ div.tocify {
 
 
 <div id="data-source" class="section level2">
-<h2>Data source</h2>
+<h2>Data Source</h2>
 <p>We used the November 27, 2026 export of school cafeteria inspection
 records from the New York City Department of Health and Mental Hygiene
 (DOHMH). We restricted the analysis to inspections conducted from
@@ -373,7 +385,7 @@ the November 27, 2026 CSV</a></li>
 </ul>
 </div>
 <div id="cleaning-and-defining-an-inspection" class="section level2">
-<h2>Cleaning and defining an inspection</h2>
+<h2>Cleaning and Defining an Inspection</h2>
 <p>We standardized variable names, converted inspection dates from text
 to dates, and filtered the records to the study period. We extracted the
 inspection year for the regression models and used the year and month
@@ -389,11 +401,71 @@ visit had a blank violation code. For 45 inspections with both a
 blank-code row and a coded citation, we retained the visit and counted
 its coded citations. Visits with no citations stayed in the denominator
 for inspection-level percentages.</p>
+<p>The code used to clean our data is can be seen below:</p>
+<details>
+<summary>
+View the cleaning code (<code>clean_data.R</code>)
+</summary>
+<pre class="r"><code>library(tidyverse)
+
+clean_cafeteria_data = function(
+    csv_path = &quot;./DOHMH_School_Cafeteria_Inspections_(2020-Present)_20261127.csv&quot;,
+    start_date = &quot;2025-01-01&quot;,
+    end_date = &quot;2026-11-25&quot;
+) {
+  # Keep individual violation codes for the citation analysis
+  violations =
+    read_csv(
+      csv_path,
+      na = c(&quot;&quot;, &quot;NA&quot;),
+      col_types = cols(
+        `Record ID` = col_character(),
+        InspectionDate = col_character()
+      )
+    ) |&gt;
+    rename(
+      cafeteria_id = `Record ID`,
+      inspection_date = InspectionDate,
+      severity = Level,
+      violation_code = Code
+    ) |&gt;
+    janitor::clean_names() |&gt;
+    mutate(
+      inspection_date = lubridate::mdy(inspection_date),
+      is_critical = severity %in% c(&quot;C&quot;, &quot;CH&quot;, &quot;CP&quot;),
+      coordinates_in_range =
+        !is.na(latitude) &amp; !is.na(longitude) &amp;
+        between(latitude, 40.4, 41.0) &amp;
+        between(longitude, -74.3, -73.65)
+    ) |&gt;
+    filter(
+      inspection_date &gt;= as.Date(start_date),
+      inspection_date &lt;= as.Date(end_date)
+    )
+  
+  # Group by cafeteria and date so each inspection counts once
+  inspections =
+    violations |&gt;
+    group_by(cafeteria_id, inspection_date) |&gt;
+    summarize(
+      borough = first(borough),
+      site_type = first(site_type),
+      latitude = first(latitude),
+      longitude = first(longitude),
+      n_violations = sum(!is.na(violation_code)),
+      has_critical = any(is_critical),
+      .groups = &quot;drop&quot;
+    )
+  
+  list(violations = violations, inspections = inspections)
+}</code></pre>
+</details>
+<p><br></p>
 </div>
 <div id="how-we-classified-violations" class="section level2">
-<h2>How we classified violations</h2>
+<h2>How We Classified Violations</h2>
 <p>We grouped the six DOHMH severity codes observed in the study window
-as follows.</p>
+as follows:</p>
 <table>
 <colgroup>
 <col width="33%" />
@@ -440,25 +512,21 @@ as follows.</p>
 </tr>
 </tbody>
 </table>
+<p>There were two main outcomes within this analysis.</p>
+<p><strong><em>First Outcome:</em></strong></p>
 <p>An inspection met the first outcome if it had at least one citation
-with severity <code>C</code>, <code>CH</code>, or <code>CP</code>. It
-met the second outcome if it had two or more <strong>distinct critical
-violation codes</strong>. Multiple citations for the same critical
-violation code during one visit counted once toward that second outcome.
-The total citation counts below include recorded citations across all
+with severity <code>C</code>, <code>CH</code>, or <code>CP</code>.</p>
+<p><strong><em>Second Outcome:</em></strong></p>
+<p>An inspection met the second outcome if it had two or more
+<strong>distinct critical violation codes</strong>.</p>
+<p>Multiple citations for the same critical violation code during one
+visit counted once toward that second outcome.</p>
+<p>The total citation counts below include recorded citations across all
 severity levels.</p>
 </div>
-<div id="how-we-classified-cafeterias" class="section level2">
-<h2>How we classified cafeterias</h2>
-<p>We used the DOHMH permit type to group cafeterias. The public group
-contained inspections under the public school cafeteria permit. The
-private group combined the three private permit categories, including
-for-profit, not-for-profit, and private without a profit designation. In
-total, 5,423 inspections were in the public group and 2,477 were in the
-private group.</p>
-</div>
 <div id="descriptive-summary" class="section level2">
-<h2>Descriptive summary</h2>
+<h2>Descriptive Summary</h2>
+<p>We display several key measures from the data as follows:</p>
 <table>
 <thead>
 <tr class="header">
@@ -509,8 +577,17 @@ private group.</p>
 inspection contributes once to these summaries. A cafeteria can
 contribute multiple visits.</p>
 </div>
+<div id="how-we-classified-cafeterias" class="section level2">
+<h2>How We Classified Cafeterias</h2>
+<p>We used the DOHMH permit type to group cafeterias. The public group
+contained inspections under the public school cafeteria permit. The
+private group combined the three private permit categories, including
+for-profit, not-for-profit, and private without a profit designation. In
+total, 5,423 inspections were in the public group and 2,477 were in the
+private group.</p>
+</div>
 <div id="how-we-compared-inspections" class="section level2">
-<h2>How we compared inspections</h2>
+<h2>How We Compared Inspections</h2>
 <p>We summarized inspection findings by borough, calendar month, and
 cafeteria permit type. For public–private comparisons, we pooled the
 three private permit categories. Within each group, we divided the
