@@ -1,7 +1,7 @@
 ---
 title: "Food Safety Violations in NYC School Cafeterias Report"
-author: "Hyder Said, Helen Peng, Astrid Xu, Lin Cao, and Yuyi Lin"
-output: 
+author: "Hyder Said, Helen Peng, Astrid Xu, Lin Cao, Yuyi Lin, and Robert Ariss"
+output:
   html_document:
     toc: true
     toc_float: true
@@ -17,7 +17,7 @@ inspections = cafeteria_data$inspections
 
 ## Motivation
 
-Students and families rely on school cafeterias for breakfast and lunch, but they rarely see how that food is stored, handled, or prepared. Food safety inspections can identify problems such as unsafe holding temperatures, inadequate handwashing facilities, or signs of pests before they lead to illness. Knowing which violations are most common can help schools identify where to focus their food safety efforts. We will use 2025-2026 NYC public school cafeteria inspection records to examine which critical violations were cited most often and how the proportion of inspections with at least one critical violation varied across boroughs.
+Students and families rely on school cafeterias for breakfast and lunch, but they rarely see how that food is stored, handled, or prepared. Food safety inspections can identify problems such as unsafe holding temperatures, inadequate handwashing facilities, or signs of pests before they lead to illness. Knowing which violations are most common can help schools identify where to focus their food safety efforts. We analyzed 2025-2026 NYC public and private school cafeteria inspections to identify the most frequently cited critical violations and examine how inspection findings varied by borough, school sector, and month.
 
 ## Related work
 
@@ -49,11 +49,20 @@ We classified 2,583 inspections (32.7%) as having no citations because none of t
 
 ### Inspection coverage and overall citation counts
 
-From January 1, 2025 through November 25, 2026, we analyzed 7,900 inspections and 14,214 recorded violation in the cleaned violation dataset across 2,274 unique NYC school cafeterias. By borough, 786 cafeterias were in Brooklyn, 504 in Queens, 449 in the Bronx, 399 in Manhattan, and 136 in Staten Island.
+From January 1, 2025 through November 25, 2026, we analyzed 7,900 inspections across 2,274 unique NYC school cafeterias. By borough, 786 cafeterias were in Brooklyn, 504 in Queens, 449 in the Bronx, 399 in Manhattan, and 136 in Staten Island.
 
-Of the 2,274 cafeterias, 1,468 were public and 806 were private. The 7,900 inspections included 5,423 public cafeteria inspections and 2,477 private cafeteria inspections. Public cafeterias averaged 3.69 inspections during the study period, compared with 3.07 for private cafeterias.
+Of the 2,274 cafeterias, 1,468 were public and 806 were private. The data included 5,423 public cafeteria inspections and 2,477 private cafeteria inspections. Public cafeterias averaged 3.69 inspections during the study period, compared with 3.07 for private cafeterias.
 
-Inspectors recorded 11,586 citations across all severity levels. The median was one citation per inspection. At least one citation was recorded in 67.3% of inspections, and 32.7% had no citations.
+Inspectors recorded 11,586 citations across all severity levels. About one-third of inspections (2,583, or 32.7%) had no citations.
+
+| Minimum | First quartile | Median | Third quartile | Maximum |
+|---:|---:|---:|---:|---:|
+| 0 | 0 | 1 | 2 | 13 |
+
+![Distribution of citation counts across individual inspections.](Astrid_statistical_analysi_files/figure-gfm/unnamed-chunk-4-1.png)
+
+
+The distribution was right-skewed. The middle 50% of inspections had zero to two citations, and the highest count was 13 citations in a single visit.
 
 ### Common critical violations and co-occurrence
 
@@ -109,13 +118,19 @@ top10_critical |>
     caption = "Descriptions of the ten most frequently cited critical violation codes."
   )
 ```
-Evidence of mice or the presence of live mice (04L) was the most frequently recorded critical violation, with `r scales::comma(citation_counts[["04L"]])` citations. It was cited more than twice as often as either cold food held above required temperatures (02G, `r scales::comma(citation_counts[["02G"]])` citations) or inadequate protection of food, supplies, or equipment from contamination (06C, `r scales::comma(citation_counts[["06C"]])` citations). Other frequently cited codes involved flies, cockroaches, and hot food held below the required temperature. Pest activity and improper food holding temperatures were recurring findings in the inspection records.
+Evidence of mice or live mice (04L) was the most frequently cited critical violation across public and private school cafeterias, with 1,006 citations. Cold food held above the required temperature (02G) and inadequate protection from contamination (06C) tied for second, with 476 citations each. Other frequently cited violations involved flies, cockroaches, and hot food held below the required temperature.
 
-We also examined which critical violations were cited together during the same visit. Among the most common pairs, evidence of mice appeared with flies or other nuisance pests in 111 inspections, inadequate protection from contamination in 104, and improper cold holding temperatures in 98. These counts describe how often the citations appeared together. Public and private cafeteria inspections Inspectors cited at least one critical violation in 51.6% of private cafeteria inspections and 27.5% of public cafeteria inspections. The percentage varied across private permit categories. It was 56.7% for nonprofit cafeterias, 54.5% for for-profit cafeterias, and 25.9% for cafeterias in the private category without a profit designation.
+Mouse-related citations were part of several of the most common pairs of critical violations. They appeared during the same visit as citations for flies or other nuisance pests in 111 inspections, inadequate protection from contamination in 104, and improper cold holding temperatures in 98.
 
-The percentage was higher in private cafeteria inspections in all five boroughs. The gap ranged from 15.3 percentage points in the Bronx to 30.5 in Staten Island. Brooklyn had a similarly large gap of 30.0 percentage points. Staten Island’s estimate was based on 86 private inspections, compared with 1,073 in Brooklyn.
+### Public and private cafeteria inspections
 
-We then counted distinct critical violation codes per visit to see whether the public–private difference extended to inspections with multiple critical citations. We grouped inspections into zero, one, two, or three or more critical violations. Inspectors cited two or more in 21.4% of private inspections and 6.3% of public inspections.
+Inspectors cited at least one critical violation in 51.6% of private cafeteria inspections and 27.5% of public cafeteria inspections. Among private permit categories, the percentage was 56.7% for nonprofit cafeterias, 54.5% for for-profit cafeterias, and 25.9% for private cafeterias without a profit designation.
+
+The percentage was higher in private cafeteria inspections in all five boroughs. The gap ranged from 15.3 percentage points in the Bronx to 30.5 in Staten Island. Brooklyn had a similarly large gap of 30.0 percentage points, based on 1,073 private inspections compared with 86 in Staten Island.
+
+![Percentage of public and private cafeteria inspections with at least one critical violation, by borough.](borough_school_comparison_hyder_files/figure-gfm/borough-sector-plot-1.png)
+
+To see whether the difference extended to visits with multiple critical violations, we counted distinct critical violation codes per visit and grouped inspections into zero, one, two, or three or more. Inspectors cited two or more distinct critical violations in 21.4% of private inspections and 6.3% of public inspections.
 
 ### Geographic distribution of cafeterias and violations
 
@@ -149,7 +164,7 @@ cafeteria_summary =
   distinct(cafeteria_id, .keep_all = TRUE) 
 
 pal = leaflet::colorBin(
-  palette = c("#737373", "#0072B2", "#009E73", "#D55E00", "#8E3B8F"),
+  palette = viridis::viridis(5),
   domain = cafeteria_summary$n_violations,
   bins = c(0, 1, 3, 6, 11, Inf),
   right = FALSE
@@ -192,25 +207,72 @@ cafeteria_summary  |>
   )
 ```
 
-Each dot represents one inspected cafeteria. Colors show the total number of violations recorded across all visits during the study period, grouped into five categories: 0, 1–2, 3–5, 6–10, and 11 or more. The narrower ranges at the low end make it easier to distinguish cafeterias with fewer citations. Click a marker to see the cafeteria’s exact violation count and number of inspections. 
+Each dot represents one inspected cafeteria. Colors show the total number of violations recorded across all visits during the study period, grouped into five categories: 0, 1-2, 3-5, 6-10, and 11 or more. The narrower ranges at the low end make it easier to distinguish cafeterias with fewer citations. Click a marker to see the cafeteria’s exact violation count and number of inspections. 
 
-## Inspection Frequency Across Boroughs and School Type
+### Inspection frequency across boroughs and school types
 
-To investigate whether inspection frequency differed across the five boroughs, we calculated the number of inspections per unique cafeteria during the study period. On average, each cafeteria received approximately 3.47 inspections. Brooklyn had an average of 3.53 inspections per cafeteria, followed by Manhattan (3.65), Queens (3.48), the Bronx (3.29), and Staten Island (3.25). Overall, the average inspection frequency was relatively consistent across boroughs, with a range of only 0.40 inspections per cafeteria.
+To assess whether inspection frequency differed across the five boroughs, we counted the number of visits to each cafeteria during the study period. Across the city, cafeterias averaged 3.47 inspections. Manhattan had the highest mean (3.65 visits per cafeteria), followed by Brooklyn (3.53), Queens (3.48), the Bronx (3.29), and Staten Island (3.25). The boxplot shows how inspection counts varied among individual cafeterias within each borough.
 
-A Kruskal-Wallis test followed by pairwise Wilcoxon rank-sum tests with Bonferroni adjustment identified statistically significant differences between several boroughs. However, the small differences in average inspection frequency suggest that these statistically significant findings may have limited practical significance.
+![Distribution of inspection counts per cafeteria by borough.](helenpeng_maps_files/figure-html/unnamed-chunk-9-1.png)
 
-Similarly, to investigate whether inspection frequency differs between private and public cafeterias, we calculated the number of inspections per unique cafeteria during the study period. On average, private cafeterias received 3.07 inspections, compared to 3.69 inspections for public cafeterias. A Wilcoxon rank-sum test indicated a statistically significant difference in inspection frequency distributions between the two school types. However, the difference in average inspection frequency was only 0.62 inspections per cafeteria, again suggesting that statistical significance does not necessarily translate into substantial practical significance.
+A Kruskal-Wallis test found that inspection counts differed across boroughs ($H$ = 56.17, df = 4, $p$ < 0.001). Seven of the ten pairwise Wilcoxon rank-sum comparisons had adjusted p-values below 0.05 after Bonferroni correction. The three comparisons above that threshold were Manhattan-Brooklyn, Brooklyn-Queens, and Bronx–Staten Island. The highest and lowest borough means differed by only 0.40 visits per cafeteria over the study period. [See the full pairwise results](helenpeng_maps.html).
+
+We also compared inspection frequency between public and private cafeterias. Public cafeterias averaged 3.69 visits, compared with 3.07 for private cafeterias. The boxplot shows the distribution of visit counts in each sector.
+
+![Distribution of inspection counts per cafeteria by school type.](helenpeng_maps_files/figure-html/unnamed-chunk-10-1.png)
+
+A Wilcoxon rank-sum test found a difference between the two sectors ($W$ = 349,597, $p$ < 0.001). In practical terms, the difference in means was 0.62 visits per cafeteria over the study period. Because public cafeterias averaged more visits, we also checked whether the public-private difference in critical violations persisted among cafeterias with the same number of visits. We report those results under **Additional analysis**.
 
 ### Monthly patterns
 
-Because inspection volume varied by month, we plotted the percentage of inspections with at least one critical violation by month and sector. The percentage was higher among private inspections in 22 of 23 months. The exception was July 2025, when inspectors cited a critical violation in 4 of 17 private inspections and 129 of 396 public inspections. The final month includes visits through November 25, 2026.
+Inspection volume ranged from 145 to 522 visits per month. August had relatively few inspections in both years, with 203 in 2025 and 161 in 2026. We calculated the monthly percentage with a critical violation using all visits in that month and school sector as the denominator.
+
+![Monthly percentage of inspections with at least one critical violation by school sector.](yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-3-2.png)
+
+Private cafeteria inspections had a higher percentage with a critical violation in 22 of 23 months. July 2025 was the exception, with critical violations in 4 of 17 private inspections (23.5%) and 129 of 396 public inspections (32.6%). November 2026 includes visits through November 25 and had 292 inspections, compared with 297 in November 2025.
+
+<details>
+<summary>View monthly inspection counts by school sector</summary>
+
+```{r monthly-inspection-counts}
+cafeteria_data$inspections |>
+  mutate(
+    month = format(inspection_date, "%Y-%m"),
+    sector = if_else(
+      site_type == "FSE (Public School Cafeteria)", "Public", "Private"
+    )
+  ) |>
+  count(month, sector) |>
+  tidyr::pivot_wider(names_from = sector, values_from = n, values_fill = 0) |>
+  mutate(Total = Public + Private) |>
+  arrange(month) |>
+  select(Month = month, Public, Private, Total) |>
+  knitr::kable(caption = "Monthly inspection counts by school sector.")
+```
+
+</details>
+
+### Citation severity by month
+
+![Monthly citation counts by DOHMH severity code.](yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-6-1.png)
+
+General violations (`G`) were the most common severity category in every month. Their share varied from about 54% to 77% of recorded citations. The bars count citations, and one inspection can contribute multiple citations.
 
 ## Additional analysis
 
+### Public-private comparison after adjustment
+
+We fitted separate logistic regression models for two outcomes per inspection. The first was at least one critical violation, and the second was two or more distinct critical violations. Both models included visits with zero critical violations, compared private with public cafeteria inspections, and adjusted for borough and inspection year.
+
+![Adjusted odds ratios and 95% confidence intervals for private versus public cafeteria inspections.](borough_school_comparison_hyder_files/figure-gfm/unnamed-chunk-1-1.png)
+
+The adjusted odds ratio for private versus public cafeteria inspections was 2.73 (95% CI 2.47-3.02) for at least one critical violation and 3.96 (95% CI 3.41-4.60) for two or more distinct critical violations. These confidence intervals did not account for repeated visits to the same cafeteria.
+
+Because inspection frequency differed by school sector, we repeated the model for at least one critical violation among cafeterias with exactly three visits and, separately, among those with exactly four visits. The adjusted odds ratios were 3.02 and 2.66, respectively. The estimated odds remained higher for private cafeteria inspections in both groups.
+
 ### Differences in Mean Violation Counts Across Boroughs
 
-We examined whether the mean number of violations per inspection differed across the five boroughs. We counted both critical and noncritical violations and included inspections with zero citations. We first calculated each cafeteria's mean violation count per inspection so that each cafeteria contributed equally to its borough's mean. We then compared the five borough means using Welch's one-way ANOVA, which allows the group variances to differ.
+We examined whether the mean number of violations per inspection differed across the five boroughs. We counted both critical and noncritical violations and included inspections with zero citations. We first calculated each cafeteria's mean violation count per inspection so that each cafeteria contributed equally to its borough's mean. We then compared the five borough means using Welch's one-way ANOVA, which allows the group variances to differ. The test treats cafeteria-level averages as independent observations and allows variances to differ across boroughs.
 
 ```{r borough-welch-anova}
 cafeteria_means =
@@ -279,15 +341,14 @@ knitr::kable(
 )
 ```
 
-The highest observed mean was in `r pull(highest_borough, borough)` (`r sprintf("%.2f", pull(highest_borough, borough_mean))` violations per inspection), and the lowest was in `r pull(lowest_borough, borough)` (`r sprintf("%.2f", pull(lowest_borough, borough_mean))`), a difference of about `r sprintf("%.2f", mean_gap)` violations per inspection. Welch's ANOVA yielded an $F$ statistic of `r sprintf("%.2f", f_stat)` with `r df_num` and `r sprintf("%.2f", df_den)` degrees of freedom (*p* `r p_label`). `r test_conclusion` This comparison pooled public and private cafeterias, so differences in the mix of permit types may partly explain the observed borough patterns.
-
+Brooklyn had the highest observed mean (1.73 violations per inspection), and the Bronx had the lowest (1.12), a difference of approximately 0.61 violations per inspection. Welch's one-way ANOVA provided evidence that the five borough means were not all equal, $F(4, 718.07) = 28.83$, $p < 0.001$. The analysis pooled public and private cafeterias, so differences in the mix of permit types may partly explain the observed borough patterns.
 
 ## Discussion
 
-Across 7,900 inspections of NYC public and private school cafeterias, evidence of mice was the most frequently cited critical violation. Mouse-related citations often appeared in the same inspection as citations for flies or other pests, inadequate protection from contamination, or improper cold holding temperatures. The temporal analysis also showed that mouse-related citations were less frequent per inspection in the available 2026 records than in 2025. Together, these findings point to pest prevention, contamination control, and safe food holding temperatures as practical priorities for cafeteria food safety.
+Across 7,900 inspections of NYC public and private school cafeterias, evidence of mice was the most frequently cited critical violation. Mouse-related citations were also part of several of the most common pairs of critical violations recorded during the same visit, including citations for flies or other pests, inadequate protection from contamination, and improper cold holding temperatures. These patterns highlight pest prevention, contamination control, and safe food holding temperatures as practical priorities for cafeteria food safety.
 
-Inspectors recorded at least one critical violation in 51.6% of private cafeteria inspections and 27.5% of public cafeteria inspections. The observed percentage was higher for private cafeterias in all five boroughs and in 22 of the 23 months studied. After adjustment for borough and inspection year, the estimated odds of at least one critical violation were 2.73 times as high in private cafeteria inspections as in public cafeteria inspections. The same direction was observed when the analysis was restricted to cafeterias with exactly three or exactly four visits. At the same time, the percentage varied substantially across private permit categories, from 25.9% among cafeterias without a profit designation to 56.7% among nonprofit cafeterias. The combined private percentage therefore summarizes permit categories with quite different inspection results.
+Inspectors recorded at least one critical violation in 51.6% of private cafeteria inspections and 27.5% of public cafeteria inspections. The observed percentage was higher for private cafeterias in all five boroughs and in 22 of the 23 months studied. The difference extended to visits with multiple critical violations. Inspectors cited two or more distinct critical violations in 21.4% of private cafeteria inspections and 6.3% of public cafeteria inspections. After adjustment for borough and inspection year, the estimated odds of at least one critical violation were 2.73 times as high in private cafeteria inspections as in public cafeteria inspections. The association was also in the same direction among cafeterias with exactly three visits and among those with exactly four visits.
 
-Average inspection frequency was fairly similar across boroughs, ranging from 3.25 to 3.65 visits per cafeteria. In a separate analysis that gave each cafeteria equal weight, the average number of total violations per inspection varied across boroughs. Together, these findings show that boroughs could have similar average numbers of visits per cafeteria while differing in the number of citations recorded per visit. Differences in the mix of public and private permits may contribute to the pooled borough patterns.
+Average inspection frequency was fairly similar across boroughs, ranging from 3.25 to 3.65 visits per cafeteria. In the analysis that gave each cafeteria equal weight, the mean number of total violations per inspection varied across boroughs. Boroughs could therefore have similar average numbers of visits per cafeteria while differing in the number of citations recorded per visit. Differences in the mix of public and private permits may contribute to the pooled borough patterns.
 
-These results reflect conditions documented during inspections. Cafeterias with more visits contributed more observations to the visit-level comparisons, and the logistic regression confidence intervals did not account for possible correlation among visits to the same cafeteria. Adjustment for borough and year leaves other possible explanations for the public–private association, including differences in why visits were conducted. The 2026 records also end on November 25, so year-to-year comparisons cover different portions of the calendar year. Future work could compare routine and follow-up visits separately, if visit purpose is available, and account for repeated visits when estimating uncertainty.
+These results describe conditions documented during inspection visits. Cafeterias with more visits contributed more observations to the visit-level comparisons, and the logistic regression confidence intervals did not account for possible correlation between visits to the same cafeteria. The reason for an inspection, such as whether it was a routine or follow-up visit, could also be related to the likelihood of recording a violation. The study period ended on November 25, 2026, so the final month includes only part of November and annual comparisons cover different portions of the calendar year. Future work could compare routine and follow-up visits separately, if visit purpose is available, and account for repeated visits when estimating uncertainty.
