@@ -105,7 +105,7 @@ cafeteria_summary  |>
 Each dot represents one cafeteria. Click a dot to see its inspection and violation counts. The colors show the total number of violations recorded during the study period, so consider how often a cafeteria was inspected when comparing locations.
 
 ## Two-Minute Screencast
-
+<iframe width="560" height="315" src="https://www.youtube.com/embed/PfZZVpe9ko0?si=eeo7Vw_mbWSrF9mF" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
 ## Explore the project
 
