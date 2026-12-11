@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+
+<html>
+
+<head>
+
+<meta charset="utf-8" />
+<meta name="generator" content="pandoc" />
+<meta http-equiv="X-UA-Compatible" content="IE=EDGE" />
+
+
+<meta name="author" content="Robert Ariss" />
+
+<meta name="date" content="2026-12-10" />
+
+<title>Analysis by Cafeteria Level</title>
+
+<script src="site_libs/header-attrs-2.32/header-attrs.js"></script>
+<script src="site_libs/jquery-3.6.0/jquery-3.6.0.min.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link href="site_libs/bootstrap-3.3.5/css/cerulean.min.css" rel="stylesheet" />
+<script src="site_libs/bootstrap-3.3.5/js/bootstrap.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/html5shiv.min.js"></script>
+<script src="site_libs/bootstrap-3.3.5/shim/respond.min.js"></script>
+<style>h1 {font-size: 34px;}
+       h1.title {font-size: 38px;}
+       h2 {font-size: 30px;}
+       h3 {font-size: 24px;}
+       h4 {font-size: 18px;}
+       h5 {font-size: 16px;}
+       h6 {font-size: 12px;}
+       code {color: inherit; background-color: rgba(0, 0, 0, 0.04);}
+       pre:not([class]) { background-color: white }</style>
+<script src="site_libs/navigation-1.1/tabsets.js"></script>
+<link href="site_libs/highlightjs-9.12.0/default.css" rel="stylesheet" />
+<script src="site_libs/highlightjs-9.12.0/highlight.js"></script>
+<link href="site_libs/htmltools-fill-0.5.9/fill.css" rel="stylesheet" />
+<script src="site_libs/htmlwidgets-1.6.4/htmlwidgets.js"></script>
+<link href="site_libs/leaflet-1.3.1/leaflet.css" rel="stylesheet" />
+<script src="site_libs/leaflet-1.3.1/leaflet.js"></script>
+<link href="site_libs/leafletfix-1.0.0/leafletfix.css" rel="stylesheet" />
+<script src="site_libs/proj4-2.6.2/proj4.min.js"></script>
+<script src="site_libs/Proj4Leaflet-1.0.1/proj4leaflet.js"></script>
+<link href="site_libs/rstudio_leaflet-1.3.1/rstudio_leaflet.css" rel="stylesheet" />
+<script src="site_libs/leaflet-binding-2.2.3/leaflet.js"></script>
+<link href="site_libs/font-awesome-6.5.2/css/all.min.css" rel="stylesheet" />
+<link href="site_libs/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet" />
+
+<style type="text/css">
+  code{white-space: pre-wrap;}
+  span.smallcaps{font-variant: small-caps;}
+  span.underline{text-decoration: underline;}
+  div.column{display: inline-block; vertical-align: top; width: 50%;}
+  div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+  ul.task-list{list-style: none;}
+    </style>
+
+<style type="text/css">code{white-space: pre;}</style>
+<script type="text/javascript">
+if (window.hljs) {
+  hljs.configure({languages: []});
+  hljs.initHighlightingOnLoad();
+  if (document.readyState && document.readyState === "complete") {
+    window.setTimeout(function() { hljs.initHighlighting(); }, 0);
+  }
+}
+</script>
+
+
+
+
+
+
+
+
+
+<style type = "text/css">
+.main-container {
+  max-width: 940px;
+  margin-left: auto;
+  margin-right: auto;
+}
+img {
+  max-width:100%;
+}
+.tabbed-pane {
+  padding-top: 12px;
+}
+.html-widget {
+  margin-bottom: 20px;
+}
+button.code-folding-btn:focus {
+  outline: none;
+}
+summary {
+  display: list-item;
+}
+details > summary > p:only-child {
+  display: inline;
+}
+pre code {
+  padding: 0;
+}
+</style>
+
+
+<style type="text/css">
+.dropdown-submenu {
+  position: relative;
+}
+.dropdown-submenu>.dropdown-menu {
+  top: 0;
+  left: 100%;
+  margin-top: -6px;
+  margin-left: -1px;
+  border-radius: 0 6px 6px 6px;
+}
+.dropdown-submenu:hover>.dropdown-menu {
+  display: block;
+}
+.dropdown-submenu>a:after {
+  display: block;
+  content: " ";
+  float: right;
+  width: 0;
+  height: 0;
+  border-color: transparent;
+  border-style: solid;
+  border-width: 5px 0 5px 5px;
+  border-left-color: #cccccc;
+  margin-top: 5px;
+  margin-right: -10px;
+}
+.dropdown-submenu:hover>a:after {
+  border-left-color: #adb5bd;
+}
+.dropdown-submenu.pull-left {
+  float: none;
+}
+.dropdown-submenu.pull-left>.dropdown-menu {
+  left: -100%;
+  margin-left: 10px;
+  border-radius: 6px 0 6px 6px;
+}
+</style>
+
+<script type="text/javascript">
+// manage active state of menu based on current page
+$(document).ready(function () {
+  // active menu anchor
+  href = window.location.pathname
+  href = href.substr(href.lastIndexOf('/') + 1)
+  if (href === "")
+    href = "index.html";
+  var menuAnchor = $('a[href="' + href + '"]');
+
+  // mark the anchor link active (and if it's in a dropdown, also mark that active)
+  var dropdown = menuAnchor.closest('li.dropdown');
+  if (window.bootstrap) { // Bootstrap 4+
+    menuAnchor.addClass('active');
+    dropdown.find('> .dropdown-toggle').addClass('active');
+  } else { // Bootstrap 3
+    menuAnchor.parent().addClass('active');
+    dropdown.addClass('active');
+  }
+
+  // Navbar adjustments
+  var navHeight = $(".navbar").first().height() + 15;
+  var style = document.createElement('style');
+  var pt = "padding-top: " + navHeight + "px; ";
+  var mt = "margin-top: -" + navHeight + "px; ";
+  var css = "";
+  // offset scroll position for anchor links (for fixed navbar)
+  for (var i = 1; i <= 6; i++) {
+    css += ".section h" + i + "{ " + pt + mt + "}\n";
+  }
+  style.innerHTML = "body {" + pt + "padding-bottom: 40px; }\n" + css;
+  document.head.appendChild(style);
+});
+</script>
+
+<!-- tabsets -->
+
+<style type="text/css">
+.tabset-dropdown > .nav-tabs {
+  display: inline-table;
+  max-height: 500px;
+  min-height: 44px;
+  overflow-y: auto;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+.tabset-dropdown > .nav-tabs > li.active:before, .tabset-dropdown > .nav-tabs.nav-tabs-open:before {
+  content: "\e259";
+  font-family: 'Glyphicons Halflings';
+  display: inline-block;
+  padding: 10px;
+  border-right: 1px solid #ddd;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li.active:before {
+  content: "\e258";
+  font-family: 'Glyphicons Halflings';
+  border: none;
+}
+
+.tabset-dropdown > .nav-tabs > li.active {
+  display: block;
+}
+
+.tabset-dropdown > .nav-tabs > li > a,
+.tabset-dropdown > .nav-tabs > li > a:focus,
+.tabset-dropdown > .nav-tabs > li > a:hover {
+  border: none;
+  display: inline-block;
+  border-radius: 4px;
+  background-color: transparent;
+}
+
+.tabset-dropdown > .nav-tabs.nav-tabs-open > li {
+  display: block;
+  float: none;
+}
+
+.tabset-dropdown > .nav-tabs > li {
+  display: none;
+}
+</style>
+
+<!-- code folding -->
+
+
+
+
+</head>
+
+<body>
+
+
+<div class="container-fluid main-container">
+
+
+
+
+<div class="navbar navbar-default  navbar-fixed-top" role="navigation">
+  <div class="container">
+    <div class="navbar-header">
+      <button type="button" class="navbar-toggle collapsed" data-toggle="collapse" data-bs-toggle="collapse" data-target="#navbar" data-bs-target="#navbar">
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+        <span class="icon-bar"></span>
+      </button>
+      <a class="navbar-brand" href="index.html">NYC Cafeteria Inspections</a>
+    </div>
+    <div id="navbar" class="navbar-collapse collapse">
+      <ul class="nav navbar-nav">
+        <li>
+  <a href="index.html">Home</a>
+</li>
+<li>
+  <a href="data.html">Data &amp; Methods</a>
+</li>
+<li>
+  <a href="violation.html">Cited Violations</a>
+</li>
+<li>
+  <a href="pp.html">Public vs Private</a>
+</li>
+<li>
+  <a href="borough.html">Boroughs</a>
+</li>
+<li>
+  <a href="time.html">Trends Over Time</a>
+</li>
+<li>
+  <a href="findings.html">Findings</a>
+</li>
+<li>
+  <a href="p8105_Final_Report.html">Final Report</a>
+</li>
+      </ul>
+      <ul class="nav navbar-nav navbar-right">
+        <li>
+  <a href="https://github.com/helenpeng04/p8105_cafeteria_inspections">
+    <span class="fa fa-github fa-lg"></span>
+     
+  </a>
+</li>
+      </ul>
+    </div><!--/.nav-collapse -->
+  </div><!--/.container -->
+</div><!--/.navbar -->
+
+<div id="header">
+
+
+
+<h1 class="title toc-ignore">Analysis by Cafeteria Level</h1>
+<h4 class="author">Robert Ariss</h4>
+<h4 class="date">2026-12-10</h4>
+
+</div>
+
+
+<p>In this section, we are interested in studying the patterns and
+occurrences of critical violations codes at the cafeteria level.</p>
+<div
+id="identifying-the-top-20-cafeterias-with-the-most-amount-of-critical-violations"
+class="section level2">
+<h2>Identifying the top 20 cafeterias with the most amount of critical
+violations</h2>
+<p>We were interested in determining to start the top 20 cafeterias with
+the most amount of critical violations and compare their share of
+violations with the overall.</p>
+<table>
+<caption>Ten cafeterias with the most critical citations</caption>
+<colgroup>
+<col width="6%" />
+<col width="17%" />
+<col width="10%" />
+<col width="26%" />
+<col width="38%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right">Rank</th>
+<th align="left">Cafeteria ID</th>
+<th align="left">Sector</th>
+<th align="right">Critical Violatoins</th>
+<th align="right">% of all critical violations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="left">50033240</td>
+<td align="left">Private</td>
+<td align="right">26</td>
+<td align="right">0.6</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="left">41191537</td>
+<td align="left">Private</td>
+<td align="right">16</td>
+<td align="right">0.4</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="left">50007732</td>
+<td align="left">Private</td>
+<td align="right">16</td>
+<td align="right">0.4</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="left">41676091</td>
+<td align="left">Private</td>
+<td align="right">15</td>
+<td align="right">0.4</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="left">40734757</td>
+<td align="left">Private</td>
+<td align="right">14</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">6</td>
+<td align="left">40615588</td>
+<td align="left">Private</td>
+<td align="right">13</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">7</td>
+<td align="left">40735286</td>
+<td align="left">Private</td>
+<td align="right">13</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">8</td>
+<td align="left">41070304</td>
+<td align="left">Private</td>
+<td align="right">13</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">9</td>
+<td align="left">41457514</td>
+<td align="left">Private</td>
+<td align="right">13</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">10</td>
+<td align="left">41602488</td>
+<td align="left">Private</td>
+<td align="right">13</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">11</td>
+<td align="left">50174463</td>
+<td align="left">Private</td>
+<td align="right">13</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">12</td>
+<td align="left">40519569</td>
+<td align="left">Private</td>
+<td align="right">12</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">13</td>
+<td align="left">40738821</td>
+<td align="left">Private</td>
+<td align="right">12</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">14</td>
+<td align="left">41470005</td>
+<td align="left">Private</td>
+<td align="right">12</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">15</td>
+<td align="left">50113741</td>
+<td align="left">Private</td>
+<td align="right">12</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">16</td>
+<td align="left">40734755</td>
+<td align="left">Private</td>
+<td align="right">11</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">17</td>
+<td align="left">40740823</td>
+<td align="left">Private</td>
+<td align="right">11</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">18</td>
+<td align="left">41168045</td>
+<td align="left">Private</td>
+<td align="right">11</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">19</td>
+<td align="left">41602491</td>
+<td align="left">Private</td>
+<td align="right">11</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">20</td>
+<td align="left">50033356</td>
+<td align="left">Private</td>
+<td align="right">11</td>
+<td align="right">0.3</td>
+</tr>
+</tbody>
+</table>
+<p>Here we see that the cafeteria with the most critical violations
+accounted for only 0.6% of all critical violations. This is because its
+26 critical violations were still a small fraction of the 4,034 critical
+violations recorded overall.</p>
+<p>Of the 2,274 cafeterias inspected during the study period, 733
+(32.2%) had no critical violations at any visit. The remaining
+cafeterias accounted for all 4,034 critical violations.</p>
+</div>
+<div id="share-of-critical-violations-by-cafeteria-rank"
+class="section level2">
+<h2>Share of critical violations by cafeteria rank</h2>
+<p>For a given top x% of cafeterias, what percent of all critical
+violations did they have?</p>
+<table>
+<caption>Share of all critical citations recorded at the cafeterias with
+the most critical citations.</caption>
+<thead>
+<tr class="header">
+<th align="left">Cafeterias ranked by critical citations</th>
+<th align="right">% of all critical citations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="left">Top 5%</td>
+<td align="right">22.7</td>
+</tr>
+<tr class="even">
+<td align="left">Top 10%</td>
+<td align="right">36.3</td>
+</tr>
+<tr class="odd">
+<td align="left">Top 25%</td>
+<td align="right">65.1</td>
+</tr>
+<tr class="even">
+<td align="left">Top 50%</td>
+<td align="right">90.0</td>
+</tr>
+</tbody>
+</table>
+<p><img src="_Rob_statistical_analysis_files/figure-html/unnamed-chunk-3-1.png" alt="" width="960" /></p>
+<p>Visually, from this curve we see that the top 10% of cafeterias with
+critical violations had about ~36% of critical violations among them.
+The steep slope in the beginning of the curve demonstrates that the
+higher ranked cafeterias disproportionately contributed to more critical
+violations. It is important to note that we are not correcting for
+inspection count and other factors that may also increase the critical
+violations in those cafeterias. We also learn from this curve that the
+top ~18% of cafeterias contributed to 50% of the critical
+violations.</p>
+</div>
+<div id="mapping-out-the-top-10-of-cafeterias" class="section level1">
+<h1>Mapping out the top 10% of cafeterias</h1>
+<p>Since we know that the top 10% of cafeterias contributed to more than
+one-third of the total critical violations. We were interested in their
+locations. Perhaps targeted efforts at these locations could impact a
+large burden of the critical violations seen.</p>
+<p><strong><em>Locations of the top 10% of cafeterias</em></strong></p>
+<div class="leaflet html-widget html-fill-item" id="htmlwidget-34d9e263ce510fd083ed" style="width:672px;height:480px;"></div>
+<script type="application/json" data-for="htmlwidget-34d9e263ce510fd083ed">{"x":{"options":{"crs":{"crsClass":"L.CRS.EPSG3857","code":null,"proj4def":null,"projectedBounds":null,"options":{}}},"calls":[{"method":"addTiles","args":["https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",null,null,{"minZoom":0,"maxZoom":18,"tileSize":256,"subdomains":"abc","errorTileUrl":"","tms":false,"noWrap":false,"zoomOffset":0,"zoomReverse":false,"opacity":1,"zIndex":1,"detectRetina":false,"attribution":"&copy; OpenStreetMap contributors"}]},{"method":"addCircleMarkers","args":[[40.62366499468,40.62649198923,40.52831791252,40.69515104563,40.69693847293,40.70691003519,40.60635905301,40.71891040692,40.70623386053,40.70069628354,40.7253555933,40.89764904026,40.58003527679,40.7421218163,40.81092323817,40.62557721421,40.70138178164,40.69636252756,40.70605101364,40.61955794593,40.62417846838,40.62400019027,40.6995395601,40.7069128459,40.70477742681,40.7296967619,40.70692679517,40.62142921938,40.7201456764,40.70485765433,40.62811140642,40.62704288654,40.70674299445,40.71628133725,40.70071941189,40.6985749903,40.70395689933,40.58917143752,40.60058677578,40.72314278337,40.65963973263,40.61420275717,40.61788744593,40.71225652158,40.61231054236,40.90829937363,40.70491598485,40.70947308731,40.75542745617,40.67576338167,40.73093333755,40.6865851616,40.68043817359,40.63863970469,40.62530540959,40.69271831621,40.78505458129,40.77018018916,40.66646425184,40.77352687892,40.63279116785,40.73348910248,40.62323139015,40.62617937343,40.76907419796,40.78821453218,40.67270553377,40.77918430679,40.70645212838,40.66459973963,40.58605891614,40.74055223896,40.78951902932,40.67640276846,40.76209616032,40.66933183448,40.6122655694,40.66744850079,40.64820770239,40.85706019121,40.6696278813,40.63544170793,40.70697067627,40.70271064712,40.6337796486,40.63583800934,40.63585774914,40.60764661871,40.59674308247,40.59024240731,40.63812092913,40.83584078377,40.69502667637,40.60751471599,40.73923889133,40.69991496168,40.67333997893,40.67966112514,40.69455718183,40.70071250393,40.73281125293,40.78001294375,40.60020984489,40.66418858916,40.62878039578,40.67926288789,40.84320063922,40.67269149227,40.77927291843,40.73251479785,40.60143930967,40.59084532887,40.81604003413,40.88371329341,40.60516223175,40.76463924953,40.75749183588,40.67453311761,40.75840079468,40.75134896064,40.74523633178,40.72962909226,40.73503047632,40.79887756704,40.58950028319,40.59453041811,40.6885694234,40.7951387375,40.74591550639,40.73243961811,40.77507113562,40.67740756943,40.66050277019,40.67478633314,40.6953550905,40.68837965801,40.64211428508,40.6743985475,40.62121687539,40.64146682325,40.6485827805,40.81441772817,40.80936326816,40.69491369973,40.78432256071,40.75478355641,40.7293946192,40.65269414651,40.62660604006,40.63211642713,40.63377415559,40.59792849142,40.70777952289,40.61297012413,40.6315735047,40.6470730002,40.67114048932,40.7061965348,40.63850265375,40.72321355819,40.75535848351,40.70488452228,40.86908806601,40.69695771666,40.78208145166,40.70643281542,40.64027381409,40.69286069188,40.72993186774,40.69826795329,40.64075895507,40.78542950751,40.75130342741,40.61647655026,40.64514043923,40.820733822,40.72070516969,40.69781881188,40.61999874272,40.67897582614,40.8467214158,40.77115684784,40.63388794101,40.62383806066,40.7235080495,40.79690226499,40.62708389169,40.68681327781,40.82085854236,40.66695123351,40.62205113387,40.62637237382,40.67696904066,40.58038719779,40.88621929119,40.59815968466,40.80951964802,40.64450434785,40.77436570248,40.64472754674,40.77558219702,40.75483000463,40.75705810169,40.68385028449,40.66421030901,40.73305740146,40.75822321379,40.68587148747,40.76897761583,40.76515837824,40.75868159819,40.76515424938,40.71174480515,40.7356851808,40.69588068405,40.74180026725,40.74519340944,40.71419355802,40.69451010259,40.71924278512,40.79936927418,40.73350668847,40.75882398161,40.70059800128,40.80291009089],[-73.99000356640001,-73.98858376754001,-74.21502764672999,-73.95816452232,-73.96857115815,-73.96787753328999,-73.98921026244,-73.83441267671,-73.95662104420001,-73.96041148335,-73.81839581414999,-73.84261448212,-73.85034975115001,-73.90971993903,-73.96088753988001,-73.98253906039,-73.94536100603,-73.95372084451,-73.95235794011001,-73.96960911626999,-73.99262959961,-73.99511162928,-73.95714474333001,-73.95229600559,-73.95232639334,-73.81946275372999,-73.96006872636001,-73.9259892459,-73.75736647390001,-73.82730278647,-73.98853305362999,-73.98226488535001,-73.96035377610001,-73.98415294058,-73.95608727791,-73.9541592814,-73.83442832323,-73.94340451426,-73.97274351233,-73.83821548292001,-73.94641894014001,-73.98208461774,-73.96385747671999,-73.88847488848,-74.02373162353,-73.90290167665999,-74.00904566873,-73.79796241357,-73.85518432871,-73.81693789916,-73.85316308199,-73.94074702383,-73.9919491485,-73.98299682982,-73.96026904868,-73.99228662996001,-73.95503478281999,-73.95360797522,-73.93754962823,-73.96351633835,-73.90874793754,-74.00788408856,-73.99085737548999,-74.02631953399001,-73.98488042392,-73.94421331618,-73.93692370537001,-73.95699940738,-73.75357884777,-73.75878403599,-73.82262478109,-73.85413057632,-73.96757389539999,-73.84677264598,-73.91422671447999,-73.96067529734999,-73.98671332535,-73.89474656835,-73.94637410158001,-73.89893518885999,-73.94620541115,-73.98092955068,-73.95996770851001,-73.95955551677,-73.99159090958,-73.98893165138,-74.00139074994,-73.96375499868,-73.75114780311,-73.96531630082001,-73.96965827917001,-73.92002546779,-73.99238012279,-73.74911228883001,-73.82205664108,-73.95548553187,-73.98943371039,-74.01132802489001,-73.94310916162,-73.94073441918,-73.76053874122999,-73.91291087581,-73.74372024325,-73.93710841150001,-74.08857343008999,-73.75385275919,-73.9178552618,-73.95348137958,-73.95913331467,-74.00649841422999,-73.95972513258999,-73.9873693017,-73.91976394529,-73.84204364967,-73.97231308052,-73.87164015725,-73.90889769878,-73.78941645953,-73.87447135209,-73.93744448005,-73.90871964057,-73.98381781179999,-73.98173086152001,-73.9333182677,-73.80536212161,-73.79530491102,-73.83616142642001,-73.94836809324001,-73.88020433881,-73.98303053434,-73.95309546849001,-73.90873352198,-73.89028821537001,-73.94263940438,-73.91514233539,-73.91027616475,-74.01899669402999,-73.96025411025001,-73.91287031607,-73.89825407027,-73.95713795976,-73.88695188737,-73.91758290526001,-73.92793042869999,-73.95720190570999,-73.88808217349001,-73.84563646164,-74.00474272173,-73.97970003765001,-73.99337089149,-73.99154407301,-73.95906108731,-73.83384168978,-73.96836232346,-73.95750920094,-73.94405791013,-73.96023082503,-73.95963634998,-73.98431560773,-73.817694559,-73.92716815195,-73.95244533838,-73.88483742853001,-73.95987276771,-73.98386278987,-74.01781763336,-73.9917414232,-73.98815405566,-73.88748183327,-73.96277870647999,-73.98499248537,-73.98038087077001,-73.88553269368001,-73.96361691432,-73.99376237211,-73.94909605463,-73.74699979931999,-73.95774811263,-73.95748778068,-73.97649693407,-73.89656903697001,-73.79516789351,-73.97965097668001,-73.99182631825001,-73.98236538617,-73.94545566611001,-74.0888665754,-73.96958555697999,-73.92606286013999,-73.93004786013999,-73.99086834448001,-73.96648626638,-73.99789095289,-73.95356751830001,-73.90106788385999,-73.98342848753001,-73.92551558018,-73.95798019321001,-73.98220022540001,-74.08122199859,-73.90508897677,-73.87460443756,-73.93266364832,-73.84746937334999,-73.76024888895,-73.73875472781999,-73.91051380683,-73.75731859379,-73.92242743567,-73.82788948709,-73.82483086048001,-73.82879921973,-73.7366238135,-73.99902573257,-73.83368032740999,-73.77965429865,-73.76744485955,-73.99508695284,-73.85965897657999,-73.9830555524,-73.96530805208,-73.87785609178,-73.93937942832,-73.78230113044999,-73.96561322434999],3,null,null,{"interactive":true,"className":"","stroke":false,"color":["#FDE725","#FDE725","#FDE725","#FDE725","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154"],"weight":5,"opacity":0.5,"fill":true,"fillColor":["#FDE725","#FDE725","#FDE725","#FDE725","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#5DC863","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#21908C","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#3B528B","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154","#440154"],"fillOpacity":0.8},null,null,["Cafeteria ID: 50033240<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 26<br>Number of Inspections: 7<br>Last Inspection Date: 2026-11-05","Cafeteria ID: 41191537<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 16<br>Number of Inspections: 7<br>Last Inspection Date: 2026-11-16","Cafeteria ID: 50007732<br>Borough: Staten Island<br>School Type: Private<br>Number of Critical Violations: 16<br>Number of Inspections: 3<br>Last Inspection Date: 2026-11-12","Cafeteria ID: 41676091<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 15<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-05","Cafeteria ID: 40734757<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 14<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-21","Cafeteria ID: 40615588<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 13<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-14","Cafeteria ID: 40735286<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 13<br>Number of Inspections: 4<br>Last Inspection Date: 2026-05-26","Cafeteria ID: 41070304<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 13<br>Number of Inspections: 3<br>Last Inspection Date: 2025-09-29","Cafeteria ID: 41457514<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 13<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-04","Cafeteria ID: 41602488<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 13<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-02","Cafeteria ID: 50174463<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 13<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-02","Cafeteria ID: 40519569<br>Borough: Bronx<br>School Type: Private<br>Number of Critical Violations: 12<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-19","Cafeteria ID: 40738821<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 12<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-03","Cafeteria ID: 41470005<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 12<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-02","Cafeteria ID: 50113741<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 12<br>Number of Inspections: 6<br>Last Inspection Date: 2026-05-21","Cafeteria ID: 40734755<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 11<br>Number of Inspections: 6<br>Last Inspection Date: 2026-11-05","Cafeteria ID: 41168045<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 11<br>Number of Inspections: 5<br>Last Inspection Date: 2026-06-04","Cafeteria ID: 41602491<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 11<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-26","Cafeteria ID: 50033356<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 11<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-26","Cafeteria ID: 50039140<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 11<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-22","Cafeteria ID: 50050340<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 10<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-04","Cafeteria ID: 50064787<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 10<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-28","Cafeteria ID: 50071644<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 10<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-02","Cafeteria ID: 40735164<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 9<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-29","Cafeteria ID: 40735290<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 9<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-13","Cafeteria ID: 40739376<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 9<br>Number of Inspections: 4<br>Last Inspection Date: 2026-08-11","Cafeteria ID: 50002656<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 9<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-26","Cafeteria ID: 40542078<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 8<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-29","Cafeteria ID: 40543653<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 8<br>Number of Inspections: 4<br>Last Inspection Date: 2026-08-13","Cafeteria ID: 40732283<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 3<br>Last Inspection Date: 2026-04-17","Cafeteria ID: 40734024<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-16","Cafeteria ID: 40734038<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-09","Cafeteria ID: 40734760<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-17","Cafeteria ID: 40740820<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-19","Cafeteria ID: 40741708<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 3<br>Last Inspection Date: 2026-06-02","Cafeteria ID: 40751205<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-26","Cafeteria ID: 40756060<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 2<br>Last Inspection Date: 2026-03-11","Cafeteria ID: 40756155<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 4<br>Last Inspection Date: 2026-08-07","Cafeteria ID: 41168338<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 4<br>Last Inspection Date: 2026-09-24","Cafeteria ID: 41247191<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-17","Cafeteria ID: 50011292<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-06","Cafeteria ID: 50034150<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 3<br>Last Inspection Date: 2026-11-16","Cafeteria ID: 50114758<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-18","Cafeteria ID: 50141218<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 4<br>Last Inspection Date: 2026-05-18","Cafeteria ID: 50144253<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-01","Cafeteria ID: 50149847<br>Borough: Bronx<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 4<br>Last Inspection Date: 2026-05-19","Cafeteria ID: 50158769<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 4<br>Last Inspection Date: 2026-09-22","Cafeteria ID: 50176050<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 8<br>Number of Inspections: 3<br>Last Inspection Date: 2026-10-07","Cafeteria ID: 40540669<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 7<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-17","Cafeteria ID: 40540836<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 7<br>Number of Inspections: 5<br>Last Inspection Date: 2026-08-10","Cafeteria ID: 40541291<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 7<br>Number of Inspections: 5<br>Last Inspection Date: 2026-06-02","Cafeteria ID: 40542960<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 7<br>Number of Inspections: 5<br>Last Inspection Date: 2026-07-17","Cafeteria ID: 40543617<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 7<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-29","Cafeteria ID: 40735689<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-28","Cafeteria ID: 40738267<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-26","Cafeteria ID: 40833673<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-09","Cafeteria ID: 40991341<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-12","Cafeteria ID: 41019130<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 7<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-04","Cafeteria ID: 50012233<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-07","Cafeteria ID: 50033924<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-18","Cafeteria ID: 50078658<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 3<br>Last Inspection Date: 2026-10-15","Cafeteria ID: 50107060<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 4<br>Last Inspection Date: 2026-09-23","Cafeteria ID: 50129691<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 3<br>Last Inspection Date: 2026-06-15","Cafeteria ID: 50148880<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-11","Cafeteria ID: 50163504<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-20","Cafeteria ID: 50174207<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-07","Cafeteria ID: 50188869<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 2<br>Last Inspection Date: 2026-11-04","Cafeteria ID: 50191203<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 7<br>Number of Inspections: 2<br>Last Inspection Date: 2026-10-15","Cafeteria ID: 40540642<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-08-04","Cafeteria ID: 40540847<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-05","Cafeteria ID: 40541001<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-08","Cafeteria ID: 40541026<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-01","Cafeteria ID: 40541274<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-09-23","Cafeteria ID: 40541392<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-09-22","Cafeteria ID: 40541410<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-29","Cafeteria ID: 40542142<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-08-11","Cafeteria ID: 40542149<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-09-24","Cafeteria ID: 40542756<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-08-03","Cafeteria ID: 40542911<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-07-14","Cafeteria ID: 40547181<br>Borough: Bronx<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-26","Cafeteria ID: 40572551<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-10","Cafeteria ID: 40734027<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-05","Cafeteria ID: 40734758<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-29","Cafeteria ID: 40734761<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 3<br>Last Inspection Date: 2026-06-17","Cafeteria ID: 40735955<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 3<br>Last Inspection Date: 2026-10-29","Cafeteria ID: 40736043<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-16","Cafeteria ID: 40737425<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 3<br>Last Inspection Date: 2026-05-06","Cafeteria ID: 40737550<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-17","Cafeteria ID: 40738914<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 3<br>Last Inspection Date: 2026-10-15","Cafeteria ID: 40741003<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 3<br>Last Inspection Date: 2026-06-04","Cafeteria ID: 40742290<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 3<br>Last Inspection Date: 2026-04-15","Cafeteria ID: 40805303<br>Borough: Bronx<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-09-23","Cafeteria ID: 40833676<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-19","Cafeteria ID: 41081458<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-08-12","Cafeteria ID: 41144732<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-22","Cafeteria ID: 41204697<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-06","Cafeteria ID: 41607553<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-16","Cafeteria ID: 50017928<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 3<br>Last Inspection Date: 2026-11-12","Cafeteria ID: 50018640<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-19","Cafeteria ID: 50036980<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2025-12-03","Cafeteria ID: 50038663<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-17","Cafeteria ID: 50068149<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-05-21","Cafeteria ID: 50098361<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-15","Cafeteria ID: 50103054<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 3<br>Last Inspection Date: 2026-05-19","Cafeteria ID: 50129759<br>Borough: Staten Island<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-05-07","Cafeteria ID: 50132226<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-18","Cafeteria ID: 50140950<br>Borough: Bronx<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-18","Cafeteria ID: 50141507<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-17","Cafeteria ID: 50144259<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 3<br>Last Inspection Date: 2026-03-31","Cafeteria ID: 50144264<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 3<br>Last Inspection Date: 2026-09-23","Cafeteria ID: 50148976<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-05-05","Cafeteria ID: 50158749<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 4<br>Last Inspection Date: 2026-09-25","Cafeteria ID: 50164072<br>Borough: Bronx<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 3<br>Last Inspection Date: 2026-02-04","Cafeteria ID: 50178332<br>Borough: Bronx<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 3<br>Last Inspection Date: 2026-09-29","Cafeteria ID: 50186736<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 6<br>Number of Inspections: 2<br>Last Inspection Date: 2026-11-10","Cafeteria ID: 40540612<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-08-06","Cafeteria ID: 40540727<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-26","Cafeteria ID: 40540832<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-16","Cafeteria ID: 40540841<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-08-06","Cafeteria ID: 40541015<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-30","Cafeteria ID: 40541018<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-08-04","Cafeteria ID: 40541129<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-06","Cafeteria ID: 40541143<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-11","Cafeteria ID: 40541238<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-24","Cafeteria ID: 40541310<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-30","Cafeteria ID: 40541333<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-08-12","Cafeteria ID: 40541391<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-09-28","Cafeteria ID: 40541430<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 6<br>Last Inspection Date: 2026-07-14","Cafeteria ID: 40541486<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-01","Cafeteria ID: 40541706<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-07-10","Cafeteria ID: 40541825<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-30","Cafeteria ID: 40542159<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-30","Cafeteria ID: 40542182<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-08-03","Cafeteria ID: 40542457<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-15","Cafeteria ID: 40542461<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-04","Cafeteria ID: 40542465<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-09","Cafeteria ID: 40542492<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-05-29","Cafeteria ID: 40542493<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-07-31","Cafeteria ID: 40542568<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-07-29","Cafeteria ID: 40542782<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-07-13","Cafeteria ID: 40542820<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-17","Cafeteria ID: 40543504<br>Borough: Bronx<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-09","Cafeteria ID: 40543547<br>Borough: Bronx<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-06-16","Cafeteria ID: 40543600<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 6<br>Last Inspection Date: 2026-07-17","Cafeteria ID: 40547503<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-22","Cafeteria ID: 40561705<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-05-04","Cafeteria ID: 40562769<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-08-05","Cafeteria ID: 40582343<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-07-14","Cafeteria ID: 40734041<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-27","Cafeteria ID: 40735948<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-10-19","Cafeteria ID: 40737453<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-02-11","Cafeteria ID: 40738639<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-10-19","Cafeteria ID: 40738890<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 2<br>Last Inspection Date: 2026-10-21","Cafeteria ID: 40741131<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-11-17","Cafeteria ID: 40786310<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-10","Cafeteria ID: 40835763<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-23","Cafeteria ID: 40894158<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-09-23","Cafeteria ID: 40935625<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-05-26","Cafeteria ID: 40939496<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-04-27","Cafeteria ID: 41005402<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-04-23","Cafeteria ID: 41095423<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-11-16","Cafeteria ID: 41151695<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-26","Cafeteria ID: 41302203<br>Borough: Bronx<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-04-17","Cafeteria ID: 41415097<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-05-28","Cafeteria ID: 41444726<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-04-20","Cafeteria ID: 41555728<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-31","Cafeteria ID: 41583012<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-06-15","Cafeteria ID: 41686700<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-19","Cafeteria ID: 50000563<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-07-23","Cafeteria ID: 50002013<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-05-29","Cafeteria ID: 50005680<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 2<br>Last Inspection Date: 2025-12-17","Cafeteria ID: 50016777<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-04-15","Cafeteria ID: 50037660<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-04-23","Cafeteria ID: 50039129<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-09-23","Cafeteria ID: 50040941<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 2<br>Last Inspection Date: 2026-02-09","Cafeteria ID: 50049794<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-09-25","Cafeteria ID: 50050245<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-05-13","Cafeteria ID: 50074425<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-04-22","Cafeteria ID: 50078016<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-06-10","Cafeteria ID: 50082713<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-09-25","Cafeteria ID: 50082722<br>Borough: Bronx<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-09-22","Cafeteria ID: 50086778<br>Borough: Queens<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-03-30","Cafeteria ID: 50102503<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-06-15","Cafeteria ID: 50113445<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 2<br>Last Inspection Date: 2025-12-31","Cafeteria ID: 50127085<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-27","Cafeteria ID: 50128036<br>Borough: Manhattan<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-29","Cafeteria ID: 50129765<br>Borough: Staten Island<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-13","Cafeteria ID: 50141209<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-09","Cafeteria ID: 50141213<br>Borough: Bronx<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-16","Cafeteria ID: 50148523<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-10","Cafeteria ID: 50154776<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 2<br>Last Inspection Date: 2025-11-20","Cafeteria ID: 50155904<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-04-30","Cafeteria ID: 50156741<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-05-12","Cafeteria ID: 50161883<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 2<br>Last Inspection Date: 2026-02-05","Cafeteria ID: 50172371<br>Borough: Bronx<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-11-05","Cafeteria ID: 50173534<br>Borough: Brooklyn<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-10","Cafeteria ID: 50175248<br>Borough: Bronx<br>School Type: Private<br>Number of Critical Violations: 5<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-21","Cafeteria ID: 50178422<br>Borough: Brooklyn<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-09-25","Cafeteria ID: 50179576<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 5<br>Number of Inspections: 3<br>Last Inspection Date: 2026-11-19","Cafeteria ID: 40540492<br>Borough: Staten Island<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-29","Cafeteria ID: 40540663<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-05-28","Cafeteria ID: 40540723<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-30","Cafeteria ID: 40540797<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-21","Cafeteria ID: 40540810<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-24","Cafeteria ID: 40540996<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-11-05","Cafeteria ID: 40541012<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-02","Cafeteria ID: 40541019<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 5<br>Last Inspection Date: 2026-08-11","Cafeteria ID: 40541038<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-22","Cafeteria ID: 40541042<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-09","Cafeteria ID: 40541043<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-08-06","Cafeteria ID: 40541046<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-08-07","Cafeteria ID: 40541051<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-09-22","Cafeteria ID: 40541136<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-09-30","Cafeteria ID: 40541144<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-05-05","Cafeteria ID: 40541148<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 5<br>Last Inspection Date: 2026-10-19","Cafeteria ID: 40541300<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-15","Cafeteria ID: 40541434<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-14","Cafeteria ID: 40541468<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-10","Cafeteria ID: 40541514<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-08-12","Cafeteria ID: 40541524<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-26","Cafeteria ID: 40541545<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 5<br>Last Inspection Date: 2026-07-20","Cafeteria ID: 40541655<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-07-23","Cafeteria ID: 40541661<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-05","Cafeteria ID: 40541669<br>Borough: Queens<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-10-08","Cafeteria ID: 40541730<br>Borough: Manhattan<br>School Type: Public<br>Number of Critical Violations: 4<br>Number of Inspections: 4<br>Last Inspection Date: 2026-05-21"],null,null,{"interactive":false,"permanent":false,"direction":"auto","opacity":1,"offset":[0,0],"textsize":"10px","textOnly":false,"className":"","sticky":true},null]},{"method":"addLegend","args":[{"colors":["#440154","#3B528B","#21908C","#5DC863","#FDE725"],"labels":["4","5-6","7-9","10-14","15+"],"na_color":null,"na_label":"NA","opacity":1,"position":"bottomright","type":"unknown","title":"Critical Violations","extra":null,"layerId":null,"className":"info legend","group":null}]}],"limits":{"lat":[40.52831791252,40.90829937363],"lng":[-74.21502764672999,-73.7366238135]}},"evals":[],"jsHooks":[]}</script>
+<p>Interacting with this map allows you to see the number of critical
+violations, number of inspections, borough, and ID. It also displays the
+cafeteria ID number.</p>
+</div>
+
+
+
+
+</div>
+
+<script>
+
+// add bootstrap table styles to pandoc tables
+function bootstrapStylePandocTables() {
+  $('tr.odd').parent('tbody').parent('table').addClass('table table-condensed');
+}
+$(document).ready(function () {
+  bootstrapStylePandocTables();
+});
+
+
+</script>
+
+<!-- tabsets -->
+
+<script>
+$(document).ready(function () {
+  window.buildTabsets("TOC");
+});
+
+$(document).ready(function () {
+  $('.tabset-dropdown > .nav-tabs > li').click(function () {
+    $(this).parent().toggleClass('nav-tabs-open');
+  });
+});
+</script>
+
+<!-- code folding -->
+
+
+<!-- dynamically load mathjax for compatibility with self-contained -->
+<script>
+  (function () {
+    var script = document.createElement("script");
+    script.type = "text/javascript";
+    script.src  = "https://mathjax.rstudio.com/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML";
+    document.getElementsByTagName("head")[0].appendChild(script);
+  })();
+</script>
+
+</body>
+</html>

@@ -3,8 +3,6 @@ title: "Analysis by Cafeteria Level"
 author: "Robert Ariss"
 date: "2026-12-10"
 output: github_document
-editor_options: 
-  chunk_output_type: console
 ---
 
 ```{r setup, include=FALSE}
@@ -29,7 +27,7 @@ inspections = cafeteria_data$inspections
 
 In this section, we are interested in studying the patterns and occurrences of critical violations codes at the cafeteria level. 
 
-## Determining the top 20 cafeterias with the most amount of critical violations
+## Identifying the top 20 cafeterias with the most amount of critical violations
 
 We were interested in determining to start the top 20 cafeterias with the most amount of critical violations and compare their share of violations with the overall. 
 
@@ -63,7 +61,7 @@ cafeteria_ranking |>
   select(rank, cafeteria_id, sector, n_critical, share_of_citations) |>
   knitr::kable(
     digits = 1,
-    col.names = c("Rank", "Cafeteria ID", "Sector", "Critical citations", "% of all critical citations"),
+    col.names = c("Rank", "Cafeteria ID", "Sector", "Critical Violatoins", "% of all critical violations"),
     caption = "Ten cafeterias with the most critical citations"
   )
 
@@ -72,11 +70,13 @@ total_critical = sum(cafeteria_sum_cv$n_critical)
 n_zero = sum(cafeteria_sum_cv$n_critical == 0)
 ```
 
-Of the `r scales::comma(n_cafeterias)` cafeterias inspected during the study period, `r scales::comma(n_zero)` (`r round(n_zero / n_cafeterias * 100, 1)`%) had no critical citations at any visit. The remaining cafeterias accounted for all `r scales::comma(total_critical)` critical citations.
+Here we see that the cafeteria with the most critical violations accounted for only `r round(max(cafeteria_ranking$n_critical) / total_critical * 100, 1)`% of all critical violations. This is because its `r max(cafeteria_ranking$n_critical)` critical violations were still a small fraction of the `r scales::comma(total_critical)` critical violations recorded overall.
 
-## Share of critical citations by cafeteria rank
+Of the `r scales::comma(n_cafeterias)` cafeterias inspected during the study period, `r scales::comma(n_zero)` (`r round(n_zero / n_cafeterias * 100, 1)`%) had no critical violations at any visit. The remaining cafeterias accounted for all `r scales::comma(total_critical)` critical violations. 
 
-For a given top X% of cafeterias, what percent of all critical citations did they have?
+## Share of critical violations by cafeteria rank
+
+For a given top x% of cafeterias, what percent of all critical violations did they have? 
 ```{r}
 share_from_top = function(top_percent) {
   cafeteria_ranking |>
@@ -182,3 +182,5 @@ top10_summary |>
 ```
 
 Interacting with this map allows you to see the number of critical violations, number of inspections, borough, and ID. It also displays the cafeteria ID number. 
+
+
