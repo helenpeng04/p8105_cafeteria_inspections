@@ -191,10 +191,27 @@ Interacting with this map allows you to see the number of critical violations, n
 
 # Violations in the top 10% of cafeterias
 
-The top 10% of cafeterias account for more than one-third of the critical violations. We were interested in understanding what were the most common types of critical violations were occuring at these locations. 
+The top 10% of cafeterias account for more than one-third of the critical violations. We were interested in understanding what were the most common types of critical violations were occurring at these locations. 
 
+We display a table with the top 10 most common citations at the top 10% of cafeterias as below. 
 
+```{r}
+cafeteria_ranking |>
+  filter(percent_of_cafeterias <= 10) |>
+  select(cafeteria_id) |>
+  left_join(violations, by = "cafeteria_id") |>
+  filter(is_critical) |>
+  count(violation_code, violation_description, name = "n_citations") |>
+  mutate(percent = n_citations / sum(n_citations) * 100) |>
+  slice_max(n_citations, n = 10) |>
+  knitr::kable(
+    digits = 1,
+    col.names = c("Code", "Total Violations", "Description", "% of top 10%'s critical violations"),
+    caption = "Ten most common critical violations among the top 10% of cafeterias."
+  )
+```
 
+We see that `04L` live mice made up nearly 25% of the critical violations at these cafeterias. Other notable mentions include `06C`, `02G`, `04N` related to food supply contamination, cold food being held at warm temperatures, and flies and other pests related to food and/or non-food areas.   
 
 
 
