@@ -26,7 +26,52 @@ violations = cafeteria_data$violations
 inspections = cafeteria_data$inspections
 ```
 
-In this section, we are interested in studying the patterns and occurences of violations among cafeterias with the highest citations.
+In this section, we are interested in studying the patterns and occurrences of critical violations codes at the cafeteria level. 
 
+## Determining the top 20 cafeterias with the most amount of critical violatoins
 
-## 
+We were interested in determining to start the top 20 cafeterias with the most amount of critical violations and compare their share of violations with the overall. 
+
+```{r}
+cafeteria_sum_cv = 
+  violations |> 
+  group_by(cafeteria_id) |> 
+  summarize(
+    sector = if_else(
+      first(site_type) == "FSE (Public School Cafeteria)", "Public", "Private"
+    ),
+    n_critical = sum(is_critical),
+    latitude = first(latitude),
+    longitude = first(longitude)
+  )
+
+cafeteria_ranking =
+  cafeteria_sum_cv |>
+  arrange(desc(n_critical)) |>
+  mutate(
+    percent_of_cafeterias = row_number() / n() * 100,
+    percent_of_citations = cumsum(n_critical) / sum(n_critical) * 100
+  )
+
+cafeteria_ranking |>
+  head(20) |>
+  mutate(
+    rank = row_number(),
+    share_of_citations = n_critical / sum(cafeteria_sum_cv$n_critical) * 100
+  ) |>
+  select(rank, cafeteria_id, sector, n_critical, share_of_citations) |>
+  knitr::kable(
+    digits = 1,
+    col.names = c("Rank", "Cafeteria ID", "Sector", "Critical citations", "% of all critical citations"),
+    caption = "Ten cafeterias with the most critical citations"
+  )
+
+n_cafeterias = nrow(cafeteria_sum_cv)
+total_critical = sum(cafeteria_sum_cv$n_critical)
+n_zero = sum(cafeteria_sum_cv$n_critical == 0)
+```
+
+## How many cafeterias had no critical violations?
+
+Of the `r scales::comma(n_cafeterias)` cafeterias inspected during the study period, `r scales::comma(n_zero)` (`r round(n_zero / n_cafeterias * 100, 1)`%) had no critical citations at any visit. The remaining cafeterias accounted for all `r scales::comma(total_critical)` critical citations.
+

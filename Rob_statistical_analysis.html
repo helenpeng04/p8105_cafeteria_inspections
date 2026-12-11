@@ -295,10 +295,183 @@ $(document).ready(function () {
 
 
 <p>In this section, we are interested in studying the patterns and
-occurences of violations among cafeterias with the highest
-citations.</p>
-<div id="section" class="section level2">
-<h2></h2>
+occurrences of critical violations codes at the cafeteria level.</p>
+<div
+id="determining-the-top-20-cafeterias-with-the-most-amount-of-critical-violatoins"
+class="section level2">
+<h2>Determining the top 20 cafeterias with the most amount of critical
+violatoins</h2>
+<p>We were interested in determining to start the top 20 cafeterias with
+the most amount of critical violations and compare their share of
+violations with the overall.</p>
+<table>
+<caption>Ten cafeterias with the most critical citations</caption>
+<colgroup>
+<col width="6%" />
+<col width="17%" />
+<col width="10%" />
+<col width="26%" />
+<col width="38%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th align="right">Rank</th>
+<th align="left">Cafeteria ID</th>
+<th align="left">Sector</th>
+<th align="right">Critical citations</th>
+<th align="right">% of all critical citations</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td align="right">1</td>
+<td align="left">50033240</td>
+<td align="left">Private</td>
+<td align="right">26</td>
+<td align="right">0.6</td>
+</tr>
+<tr class="even">
+<td align="right">2</td>
+<td align="left">41191537</td>
+<td align="left">Private</td>
+<td align="right">16</td>
+<td align="right">0.4</td>
+</tr>
+<tr class="odd">
+<td align="right">3</td>
+<td align="left">50007732</td>
+<td align="left">Private</td>
+<td align="right">16</td>
+<td align="right">0.4</td>
+</tr>
+<tr class="even">
+<td align="right">4</td>
+<td align="left">41676091</td>
+<td align="left">Private</td>
+<td align="right">15</td>
+<td align="right">0.4</td>
+</tr>
+<tr class="odd">
+<td align="right">5</td>
+<td align="left">40734757</td>
+<td align="left">Private</td>
+<td align="right">14</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">6</td>
+<td align="left">40615588</td>
+<td align="left">Private</td>
+<td align="right">13</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">7</td>
+<td align="left">40735286</td>
+<td align="left">Private</td>
+<td align="right">13</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">8</td>
+<td align="left">41070304</td>
+<td align="left">Private</td>
+<td align="right">13</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">9</td>
+<td align="left">41457514</td>
+<td align="left">Private</td>
+<td align="right">13</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">10</td>
+<td align="left">41602488</td>
+<td align="left">Private</td>
+<td align="right">13</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">11</td>
+<td align="left">50174463</td>
+<td align="left">Private</td>
+<td align="right">13</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">12</td>
+<td align="left">40519569</td>
+<td align="left">Private</td>
+<td align="right">12</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">13</td>
+<td align="left">40738821</td>
+<td align="left">Private</td>
+<td align="right">12</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">14</td>
+<td align="left">41470005</td>
+<td align="left">Private</td>
+<td align="right">12</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">15</td>
+<td align="left">50113741</td>
+<td align="left">Private</td>
+<td align="right">12</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">16</td>
+<td align="left">40734755</td>
+<td align="left">Private</td>
+<td align="right">11</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">17</td>
+<td align="left">40740823</td>
+<td align="left">Private</td>
+<td align="right">11</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">18</td>
+<td align="left">41168045</td>
+<td align="left">Private</td>
+<td align="right">11</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="odd">
+<td align="right">19</td>
+<td align="left">41602491</td>
+<td align="left">Private</td>
+<td align="right">11</td>
+<td align="right">0.3</td>
+</tr>
+<tr class="even">
+<td align="right">20</td>
+<td align="left">50033356</td>
+<td align="left">Private</td>
+<td align="right">11</td>
+<td align="right">0.3</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div id="how-many-cafeterias-had-no-critical-violations"
+class="section level2">
+<h2>How many cafeterias had no critical violations?</h2>
+<p>Of the 2,274 cafeterias inspected during the study period, 733
+(32.2%) had no critical citations at any visit. The remaining cafeterias
+accounted for all 4,034 critical citations.</p>
 </div>
 
 
