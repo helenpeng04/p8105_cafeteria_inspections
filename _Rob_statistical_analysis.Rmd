@@ -77,6 +77,8 @@ Of the `r scales::comma(n_cafeterias)` cafeterias inspected during the study per
 ## Share of critical violations by cafeteria rank
 
 For a given top x% of cafeterias, what percent of all critical violations did they have? 
+
+We create a table that displays the top x% of cafeterias and their percentage of the total critical violations. 
 ```{r}
 share_from_top = function(top_percent) {
   cafeteria_ranking |>
@@ -96,19 +98,23 @@ tibble(
 ) |>
   knitr::kable(
     digits = 1,
-    col.names = c("Cafeterias ranked by critical citations", "% of all critical citations"),
-    caption = "Share of all critical citations recorded at the cafeterias with the most critical citations."
+    col.names = c("Cafeterias ranked by critical citations", "% of all critical violations"),
+    caption = "Share of all critical citations recorded at the cafeterias with the most critical violations"
   )
 ```
+
+We see that the top 5% of cafeterias accounted for `r round(share_from_top(5), 1)`% of critical violations.
+
+Plotting out this relationship below to visually understand the distribution confirms these findings. 
 
 ```{r fig.width=10, fig.height=6}
 cafeteria_ranking |>
   ggplot(aes(x = percent_of_cafeterias, y = percent_of_citations)) +
-  geom_line(color = "#28658A", linewidth = 1) +
+  geom_line(color = "#d62511", linewidth = 1) +
   labs(
-    title = "Concentration of Critical Citations Across Cafeterias",
-    x = "Cafeterias, ranked from most to fewest critical citations (%)",
-    y = "Cumulative share of all critical citations (%)"
+    title = "Concentration of Critical Violations Across Cafeterias",
+    x = "Cafeterias ranked from most to fewest critical violations (%)",
+    y = "Cumulative share of all critical violations (%)"
   ) +
   theme_minimal()
 ```
@@ -181,6 +187,14 @@ top10_summary |>
   )
 ```
 
-Interacting with this map allows you to see the number of critical violations, number of inspections, borough, and ID. It also displays the cafeteria ID number. 
+Interacting with this map allows you to see the number of critical violations, number of inspections, borough, and ID. It also displays the cafeteria ID number to identify the cafeteria. 
+
+# Violations in the top 10% of cafeterias
+
+The top 10% of cafeterias account for more than one-third of the critical violations. We were interested in understanding what were the most common types of critical violations were occuring at these locations. 
+
+
+
+
 
 
