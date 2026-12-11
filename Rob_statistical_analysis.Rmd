@@ -11,6 +11,7 @@ editor_options:
 library(tidyverse)
 library(broom)
 library(lubridate)
+library(leaflet)
 
 knitr::opts_chunk$set(
   echo = FALSE,
@@ -28,7 +29,7 @@ inspections = cafeteria_data$inspections
 
 In this section, we are interested in studying the patterns and occurrences of critical violations codes at the cafeteria level. 
 
-## Determining the top 20 cafeterias with the most amount of critical violatoins
+## Determining the top 20 cafeterias with the most amount of critical violations
 
 We were interested in determining to start the top 20 cafeterias with the most amount of critical violations and compare their share of violations with the overall. 
 
@@ -71,7 +72,113 @@ total_critical = sum(cafeteria_sum_cv$n_critical)
 n_zero = sum(cafeteria_sum_cv$n_critical == 0)
 ```
 
-## How many cafeterias had no critical violations?
-
 Of the `r scales::comma(n_cafeterias)` cafeterias inspected during the study period, `r scales::comma(n_zero)` (`r round(n_zero / n_cafeterias * 100, 1)`%) had no critical citations at any visit. The remaining cafeterias accounted for all `r scales::comma(total_critical)` critical citations.
 
+## Share of critical citations by cafeteria rank
+
+For a given top X% of cafeterias, what percent of all critical citations did they have?
+```{r}
+share_from_top = function(top_percent) {
+  cafeteria_ranking |>
+    filter(percent_of_cafeterias <= top_percent) |>
+    pull(percent_of_citations) |>
+    max()
+}
+
+tibble(
+  cafeterias = c("Top 5%", "Top 10%", "Top 25%", "Top 50%"),
+  citations = c(
+    share_from_top(5),
+    share_from_top(10),
+    share_from_top(25),
+    share_from_top(50)
+  )
+) |>
+  knitr::kable(
+    digits = 1,
+    col.names = c("Cafeterias ranked by critical citations", "% of all critical citations"),
+    caption = "Share of all critical citations recorded at the cafeterias with the most critical citations."
+  )
+```
+
+```{r fig.width=10, fig.height=6}
+cafeteria_ranking |>
+  ggplot(aes(x = percent_of_cafeterias, y = percent_of_citations)) +
+  geom_line(color = "#28658A", linewidth = 1) +
+  labs(
+    title = "Concentration of Critical Citations Across Cafeterias",
+    x = "Cafeterias, ranked from most to fewest critical citations (%)",
+    y = "Cumulative share of all critical citations (%)"
+  ) +
+  theme_minimal()
+```
+
+Visually, from this curve we see that the top 10% of cafeterias with critical violations had about ~36% of critical violations among them. The steep slope in the beginning of the curve demonstrates that the higher ranked cafeterias disproportionately contributed to more critical violations. It is important to note that we are not correcting for inspection count and other factors that may also increase the critical violations in those cafeterias. We also learn from this curve that the top ~18% of cafeterias contributed to 50% of the critical violations. 
+
+# Mapping out the top 10% of cafeterias
+
+Since we know that the top 10% of cafeterias contributed to more than one-third of the total critical violations. We were interested in their locations. Perhaps targeted efforts at these locations could impact a large burden of the critical violations seen. 
+
+***Locations of the top 10% of cafeterias***
+
+```{r echo=FALSE}
+#Borrowing from Helen's map code on index...
+cafeteria_info =
+  cafeteria_data[["inspections"]] |>
+  group_by(cafeteria_id) |>
+  summarize(
+    borough = first(borough),
+    n_inspections = n_distinct(inspection_date),
+    last_inspection = max(inspection_date, na.rm = TRUE)
+  )
+
+top10_summary =
+  cafeteria_ranking |>
+  filter(percent_of_cafeterias <= 10) |>
+  left_join(cafeteria_info, by = "cafeteria_id")
+
+pal = leaflet::colorBin(
+  palette = viridis::viridis(5),
+  domain = top10_summary$n_critical,
+  bins = c(4, 5, 7, 10, 15, Inf),
+  right = FALSE
+)
+
+top10_summary |>
+  filter(
+    !is.na(latitude),
+    !is.na(longitude),
+    latitude != 0,
+    longitude != 0
+  ) |>
+  leaflet() |> 
+  addTiles(
+    urlTemplate = "https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+    attribution = '&copy; OpenStreetMap contributors'
+  ) |> 
+  addCircleMarkers(
+    lng = ~longitude,
+    lat = ~latitude,
+    color = ~pal(n_critical),
+    radius = 3,
+    stroke = FALSE,
+    fillOpacity = 0.8,
+    popup = ~paste0(
+      "Cafeteria ID: ", cafeteria_id,
+      "<br>Borough: ", borough,
+      "<br>School Type: ", sector,
+      "<br>Number of Critical Violations: ", n_critical,
+      "<br>Number of Inspections: ", n_inspections,
+      "<br>Last Inspection Date: ", as.character(last_inspection)
+    )
+  ) |>
+  addLegend(
+    colors = pal(c(4, 5, 7, 10, 15)),
+    labels = c("4", "5-6", "7-9", "10-14", "15+"),
+    title = "Critical Violations",
+    position = "bottomright",
+    opacity = 1
+  )
+```
+
+Interacting with this map allows you to see the number of critical violations, number of inspections, borough, and ID. It also displays the cafeteria ID number. 
