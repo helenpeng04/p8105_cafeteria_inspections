@@ -88,12 +88,13 @@ share_from_top = function(top_percent) {
 }
 
 tibble(
-  cafeterias = c("Top 5%", "Top 10%", "Top 25%", "Top 50%"),
+  cafeterias = c("Top 5%", "Top 10%", "Top 25%", "Top 50%", "Top 75%"),
   citations = c(
     share_from_top(5),
     share_from_top(10),
     share_from_top(25),
-    share_from_top(50)
+    share_from_top(50),
+    share_from_top(75)
   )
 ) |>
   knitr::kable(
@@ -204,12 +205,14 @@ cafeteria_ranking |>
   count(violation_code, violation_description, name = "n_citations") |>
   mutate(percent = n_citations / sum(n_citations) * 100) |>
   slice_max(n_citations, n = 10) |>
+  select(violation_code, violation_description, n_citations, percent) |>
   knitr::kable(
     digits = 1,
-    col.names = c("Code", "Total Violations", "Description", "% of top 10%'s critical violations"),
+    col.names = c("Code", "Description", "Total Violations", "% of top 10%'s critical violations"),
     caption = "Ten most common critical violations among the top 10% of cafeterias."
   )
 ```
+
 
 We see that `04L` live mice made up nearly 25% of the critical violations at these cafeterias. Other notable mentions include `06C`, `02G`, `04N` related to food supply contamination, cold food being held at warm temperatures, and flies and other pests related to food and/or non-food areas.   
 
