@@ -15,6 +15,8 @@ navbar:
       href: borough.html
     - text: "Trends Over Time"
       href: time.html
+    - text: "Cafeterias"
+      href: cafeterias.html
     - text: "Final Report"
       href: p8105_Final_Report.html
   right:
