@@ -1,0 +1,221 @@
+---
+title: "Analysis by Cafeteria Level"
+output: 
+  html_document:
+    toc: true
+    toc_float: true
+---
+
+```{r setup, include=FALSE}
+library(tidyverse)
+library(broom)
+library(lubridate)
+library(leaflet)
+
+knitr::opts_chunk$set(
+  echo = FALSE,
+  message = FALSE,
+  warning = FALSE
+)
+
+source("clean_data.R")
+
+cafeteria_data = clean_cafeteria_data()
+
+violations = cafeteria_data$violations
+inspections = cafeteria_data$inspections
+```
+
+In this section, we are interested in studying the patterns and occurrences of critical violations codes at the cafeteria level. 
+
+# Identifying the top 20 cafeterias with the most amount of critical violations
+
+We were interested in determining to start the top 20 cafeterias with the most amount of critical violations and compare their share of violations with the overall. 
+
+```{r}
+cafeteria_sum_cv = 
+  violations |> 
+  group_by(cafeteria_id) |> 
+  summarize(
+    sector = if_else(
+      first(site_type) == "FSE (Public School Cafeteria)", "Public", "Private"
+    ),
+    n_critical = sum(is_critical),
+    latitude = first(latitude),
+    longitude = first(longitude)
+  )
+
+cafeteria_ranking =
+  cafeteria_sum_cv |>
+  arrange(desc(n_critical)) |>
+  mutate(
+    percent_of_cafeterias = row_number() / n() * 100,
+    percent_of_citations = cumsum(n_critical) / sum(n_critical) * 100
+  )
+
+cafeteria_ranking |>
+  head(20) |>
+  mutate(
+    rank = row_number(),
+    share_of_citations = n_critical / sum(cafeteria_sum_cv$n_critical) * 100
+  ) |>
+  select(rank, cafeteria_id, sector, n_critical, share_of_citations) |>
+  knitr::kable(
+    digits = 1,
+    col.names = c("Rank", "Cafeteria ID", "Sector", "Critical Violatoins", "% of all critical violations"),
+    caption = "Ten cafeterias with the most critical citations"
+  )
+
+n_cafeterias = nrow(cafeteria_sum_cv)
+total_critical = sum(cafeteria_sum_cv$n_critical)
+n_zero = sum(cafeteria_sum_cv$n_critical == 0)
+```
+
+Here we see that the cafeteria with the most critical violations accounted for only `r round(max(cafeteria_ranking$n_critical) / total_critical * 100, 1)`% of all critical violations. This is because its `r max(cafeteria_ranking$n_critical)` critical violations were still a small fraction of the `r scales::comma(total_critical)` critical violations recorded overall.
+
+Of the `r scales::comma(n_cafeterias)` cafeterias inspected during the study period, `r scales::comma(n_zero)` (`r round(n_zero / n_cafeterias * 100, 1)`%) had no critical violations at any visit. The remaining cafeterias accounted for all `r scales::comma(total_critical)` critical violations. 
+
+# Share of critical violations by cafeteria rank
+
+For a given top x% of cafeterias, what percent of all critical violations did they have? 
+
+We create a table that displays the top x% of cafeterias and their percentage of the total critical violations. We ranked all `r scales::comma(n_cafeterias)` from most to fewest critical violations and organized them in descending order (i.e. those at the top 10%, had higher amounts of critical violations than those at the bottom 10%). For each cutoff, we calculated their share of all `r scales::comma(total_critical)` critical violations. If violations were spread evenly, the top 10% would have about 10% of them.
+
+```{r}
+share_from_top = function(top_percent) {
+  cafeteria_ranking |>
+    filter(percent_of_cafeterias <= top_percent) |>
+    pull(percent_of_citations) |>
+    max()
+}
+
+tibble(
+  cafeterias = c("Top 5%", "Top 10%", "Top 25%", "Top 50%", "Top 75%"),
+  citations = c(
+    share_from_top(5),
+    share_from_top(10),
+    share_from_top(25),
+    share_from_top(50),
+    share_from_top(75)
+  )
+) |>
+  knitr::kable(
+    digits = 1,
+    col.names = c("Cafeterias ranked by critical citations", "% of all critical violations"),
+    caption = "Share of all critical citations recorded at the cafeterias with the most critical violations"
+  )
+```
+
+We see that the top 5% of cafeterias accounted for `r round(share_from_top(5), 1)`% of critical violations.
+
+Plotting out this relationship below to visually understand the distribution confirms these findings. 
+
+```{r fig.width=10, fig.height=6}
+cafeteria_ranking |>
+  ggplot(aes(x = percent_of_cafeterias, y = percent_of_citations)) +
+  geom_line(color = "#d62511", linewidth = 1) +
+  labs(
+    title = "Concentration of Critical Violations Across Cafeterias",
+    x = "Cafeterias ranked from most to fewest critical violations (%)",
+    y = "Cumulative share of all critical violations (%)"
+  ) +
+  theme_minimal()
+```
+
+Visually, from this curve we see that the top 10% of cafeterias with critical violations had about ~36% of critical violations among them. The steep slope in the beginning of the curve demonstrates that the higher ranked cafeterias disproportionately contributed to more critical violations. It is important to note that we are not correcting for inspection count and other factors that may also increase the critical violations in those cafeterias. We also learn from this curve that the top ~18% of cafeterias contributed to 50% of the critical violations. 
+
+# Mapping out the top 10% of cafeterias
+
+Since we know that the top 10% of cafeterias contributed to more than one-third of the total critical violations. We were interested in their locations. Perhaps targeted efforts at these locations could impact a large burden of the critical violations seen. 
+
+***Locations of the top 10% of cafeterias***
+
+```{r echo=FALSE}
+#Borrowing from Helen's map code on index...
+cafeteria_info =
+  cafeteria_data[["inspections"]] |>
+  group_by(cafeteria_id) |>
+  summarize(
+    borough = first(borough),
+    n_inspections = n_distinct(inspection_date),
+    last_inspection = max(inspection_date, na.rm = TRUE)
+  )
+
+top10_summary =
+  cafeteria_ranking |>
+  filter(percent_of_cafeterias <= 10) |>
+  left_join(cafeteria_info, by = "cafeteria_id")
+
+pal = leaflet::colorBin(
+  palette = viridis::viridis(5),
+  domain = top10_summary$n_critical,
+  bins = c(4, 5, 7, 10, 15, Inf),
+  right = FALSE
+)
+
+top10_summary |>
+  filter(
+    !is.na(latitude),
+    !is.na(longitude),
+    latitude != 0,
+    longitude != 0
+  ) |>
+  leaflet() |> 
+  addTiles(
+    urlTemplate = "https://a.tile.openstreetmap.fr/hot/{z}/{x}/{y}.png",
+    attribution = '&copy; OpenStreetMap contributors'
+  ) |> 
+  addCircleMarkers(
+    lng = ~longitude,
+    lat = ~latitude,
+    color = ~pal(n_critical),
+    radius = 3,
+    stroke = FALSE,
+    fillOpacity = 0.8,
+    popup = ~paste0(
+      "Cafeteria ID: ", cafeteria_id,
+      "<br>Borough: ", borough,
+      "<br>School Type: ", sector,
+      "<br>Number of Critical Violations: ", n_critical,
+      "<br>Number of Inspections: ", n_inspections,
+      "<br>Last Inspection Date: ", as.character(last_inspection)
+    )
+  ) |>
+  addLegend(
+    colors = pal(c(4, 5, 7, 10, 15)),
+    labels = c("4", "5-6", "7-9", "10-14", "15+"),
+    title = "Critical Violations",
+    position = "bottomright",
+    opacity = 1
+  )
+```
+
+Interacting with this map allows you to see the number of critical violations, number of inspections, borough, and ID. It also displays the cafeteria ID number to identify the cafeteria. 
+
+# Violations in the top 10% of cafeterias
+
+The top 10% of cafeterias account for more than one-third of the critical violations. We were interested in understanding what were the most common types of critical violations were occurring at these locations. 
+
+We display a table with the top 10 most common citations at the top 10% of cafeterias as below. 
+
+```{r}
+cafeteria_ranking |>
+  filter(percent_of_cafeterias <= 10) |>
+  select(cafeteria_id) |>
+  left_join(violations, by = "cafeteria_id") |>
+  filter(is_critical) |>
+  count(violation_code, violation_description, name = "n_citations") |>
+  mutate(percent = n_citations / sum(n_citations) * 100) |>
+  slice_max(n_citations, n = 10) |>
+  select(violation_code, violation_description, n_citations, percent) |>
+  knitr::kable(
+    digits = 1,
+    col.names = c("Code", "Description", "Total Violations", "% of top 10%'s critical violations"),
+    caption = "Ten most common critical violations among the top 10% of cafeterias."
+  )
+```
+
+We see that `04L` live mice made up nearly 25% of the critical violations at these cafeterias. Other notable mentions include `06C`, `02G`, `04N` related to food supply contamination, cold food being held at warm temperatures, and flies and other pests related to food and/or non-food areas.   
+
+
+
