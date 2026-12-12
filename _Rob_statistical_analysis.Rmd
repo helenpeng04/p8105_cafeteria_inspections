@@ -213,7 +213,6 @@ cafeteria_ranking |>
   )
 ```
 
-
 We see that `04L` live mice made up nearly 25% of the critical violations at these cafeterias. Other notable mentions include `06C`, `02G`, `04N` related to food supply contamination, cold food being held at warm temperatures, and flies and other pests related to food and/or non-food areas.   
 
 
