@@ -46,7 +46,7 @@ NYC’s public, private, and parochial schools. We plan to use cafeteria
 ID, inspection dates, boroughs, latitude and longitude, violation codes,
 and severity levels to map inspected cafeterias, identify common
 violations and examine how the share of inspections with critical
-violations varies by borough and year.\
+violations varies by borough and year.  
 The link:
 <https://data.cityofnewyork.us/Health/DOHMH-School-Cafeteria-Inspections-2020-Present-/5ery-qagt/about_data>
 
