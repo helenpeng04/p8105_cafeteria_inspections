@@ -339,9 +339,6 @@ div.tocify {
   <a href="time.html">Trends Over Time</a>
 </li>
 <li>
-  <a href="findings.html">Findings</a>
-</li>
-<li>
   <a href="p8105_Final_Report.html">Final Report</a>
 </li>
       </ul>
@@ -368,13 +365,16 @@ div.tocify {
 
 <div id="data-source" class="section level2">
 <h2>Data Source</h2>
-<p>We used the November 27, 2026 export of school cafeteria inspection
-records from the New York City Department of Health and Mental Hygiene
-(DOHMH). We restricted the analysis to inspections conducted from
-January 1, 2025 through November 25, 2026. Starting on January 1 gave us
-a complete recent calendar year, and November 25 was the latest
-inspection date in the export. The 2026 records therefore cover a
-partial calendar year.</p>
+<p>We downloaded the November 27, 2026 CSV export of the School
+Cafeteria Inspections dataset from NYC Open Data. The New York City
+Department of Health and Mental Hygiene (DOHMH) maintains the dataset.
+We imported the CSV directly into R, so web scraping was
+unnecessary.</p>
+<p>We restricted the analysis to inspections from January 1, 2025
+through November 25, 2026. Starting on January 1 gave us a complete
+recent calendar year, and November 25 was the latest inspection date in
+the export. We retained the available November 2026 inspections and
+treated that month as partial when interpreting trends.</p>
 <ul>
 <li><a
 href="https://data.cityofnewyork.us/Health/DOHMH-School-Cafeteria-Inspections-2020-Present-/5ery-qagt">NYC
@@ -588,13 +588,15 @@ private group.</p>
 </div>
 <div id="how-we-compared-inspections" class="section level2">
 <h2>How We Compared Inspections</h2>
-<p>We summarized inspection findings by borough, calendar month, and
-cafeteria permit type. For public–private comparisons, we pooled the
-three private permit categories. Within each group, we divided the
-number of inspections that met the outcome by the total number of
-inspections in that group, including visits with no citations. For
-example, the monthly percentage for private cafeterias used all private
-cafeteria inspections recorded that month as its denominator.</p>
+<p>We compared the percentage of inspections with at least one critical
+violation between public and private cafeterias, across boroughs, and
+over time by month. This gave us a common outcome across those
+comparisons and focused the analysis on more serious findings. We used
+all inspections in each group as the denominator, including visits with
+no citations. For the public-private analysis, we also examined whether
+the difference extended to visits with two or more distinct critical
+violations. Our descriptive summaries of citation counts and severity
+included all recorded citations.</p>
 <p>We measured inspection frequency separately by counting the number of
 visits to each cafeteria during the study period.</p>
 <p>We fitted two logistic regression models comparing private with

@@ -19,6 +19,13 @@ We analyzed 7,900 New York City school cafeteria inspections from January
 2025 through November 25, 2026. We examined what inspectors cited most
 often and how their findings varied by borough, school sector, and month.
 
+## What we found
+
+- **Critical violations were more common in private cafeteria inspections.** Inspectors cited at least one critical violation in 51.6% of private inspections and 27.5% of public inspections. The gap was present in all five boroughs.
+- **Evidence of mice was the most frequently cited critical violation.** Inspectors recorded 1,006 citations for evidence of mice or live mice.
+
+[Explore the public–private comparison](pp.html) · [See the most common violations](violation.html)
+
 ## Individual Cafeteria Locations Map
 
 ```{r include=FALSE}
@@ -95,15 +102,10 @@ cafeteria_summary  |>
 
 ```
 
-Mapping of cafeteria locations across all boroughs and coloring by total number of violations. 
-
-* Most cafeterias were purple, indicating that most cafeterias had very few violations
-* The few cafeterias with higher violations seem to be located in Brooklyn
-
-We will explore more of these findings in greater depth throughout this project. 
+Each dot represents one cafeteria. Click a dot to see its inspection and violation counts. The colors show the total number of violations recorded during the study period, so consider how often a cafeteria was inspected when comparing locations.
 
 ## Two-Minute Screencast
-
+<iframe width="560" height="315" src="https://www.youtube.com/embed/PfZZVpe9ko0?si=eeo7Vw_mbWSrF9mF" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
 ## Explore the project
 
@@ -157,10 +159,10 @@ We will explore more of these findings in greater depth throughout this project.
   <a href="https://helenpeng04.github.io/">Personal Website</a>
 </div>
   <div class="team-member">
-  <img src="" alt="Astrid Xu"
+  <img src="images/astrid.jpg" alt="Astrid Xu"
        style="width: 120px; height: 120px; object-fit: cover; border-radius: 50%; margin-bottom: 10px;">
   <h3>Astrid Xu</h3>
-  <a href="">Personal Website</a>
+  <a href="https://astrid-x-y.github.io/">Personal Website</a>
 </div>
   <div class="team-member">
   <img src="images/lin.jpg" alt="Lin Cao"

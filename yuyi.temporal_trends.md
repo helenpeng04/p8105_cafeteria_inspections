@@ -73,13 +73,21 @@ inspection_df |>
     color = "Borough") 
 ```
 
-    ## `summarise()` has regrouped the output.
-    ## ℹ Summaries were computed grouped by borough and month.
-    ## ℹ Output is grouped by borough.
-    ## ℹ Use `summarise(.groups = "drop_last")` to silence this
-    ##   message.
-    ## ℹ Use `summarise(.by = c(borough, month))` for per-operation
-    ##   grouping (`?dplyr::dplyr_by`) instead.
+    ## `summarise()` has regrouped
+    ## the output.
+    ## ℹ Summaries were computed
+    ##   grouped by borough and
+    ##   month.
+    ## ℹ Output is grouped by
+    ##   borough.
+    ## ℹ Use `summarise(.groups =
+    ##   "drop_last")` to silence
+    ##   this message.
+    ## ℹ Use `summarise(.by =
+    ##   c(borough, month))` for
+    ##   per-operation grouping
+    ##   (`?dplyr::dplyr_by`)
+    ##   instead.
 
 <img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-3-1.png" alt="" width="90%" />
 
@@ -100,14 +108,21 @@ inspection_df |>
     color = "School Sector") 
 ```
 
-    ## `summarise()` has regrouped the output.
-    ## ℹ Summaries were computed grouped by school_sector and
-    ##   month.
-    ## ℹ Output is grouped by school_sector.
-    ## ℹ Use `summarise(.groups = "drop_last")` to silence this
-    ##   message.
-    ## ℹ Use `summarise(.by = c(school_sector, month))` for
-    ##   per-operation grouping (`?dplyr::dplyr_by`) instead.
+    ## `summarise()` has regrouped
+    ## the output.
+    ## ℹ Summaries were computed
+    ##   grouped by school_sector
+    ##   and month.
+    ## ℹ Output is grouped by
+    ##   school_sector.
+    ## ℹ Use `summarise(.groups =
+    ##   "drop_last")` to silence
+    ##   this message.
+    ## ℹ Use `summarise(.by =
+    ##   c(school_sector, month))`
+    ##   for per-operation grouping
+    ##   (`?dplyr::dplyr_by`)
+    ##   instead.
 
 <img src="yuyi.temporal_trends_files/figure-gfm/unnamed-chunk-3-2.png" alt="" width="90%" />
 
@@ -130,13 +145,21 @@ inspection_df |>
   knitr::kable(digits = 3)
 ```
 
-    ## `summarise()` has regrouped the output.
-    ## ℹ Summaries were computed grouped by borough and year.
-    ## ℹ Output is grouped by borough.
-    ## ℹ Use `summarise(.groups = "drop_last")` to silence this
-    ##   message.
-    ## ℹ Use `summarise(.by = c(borough, year))` for per-operation
-    ##   grouping (`?dplyr::dplyr_by`) instead.
+    ## `summarise()` has regrouped
+    ## the output.
+    ## ℹ Summaries were computed
+    ##   grouped by borough and
+    ##   year.
+    ## ℹ Output is grouped by
+    ##   borough.
+    ## ℹ Use `summarise(.groups =
+    ##   "drop_last")` to silence
+    ##   this message.
+    ## ℹ Use `summarise(.by =
+    ##   c(borough, year))` for
+    ##   per-operation grouping
+    ##   (`?dplyr::dplyr_by`)
+    ##   instead.
 
 | borough       | 2025-01-01 | 2026-01-01 |
 |:--------------|-----------:|-----------:|
@@ -163,13 +186,20 @@ violations |>
   knitr::kable()
 ```
 
-    ## `summarise()` has regrouped the output.
-    ## ℹ Summaries were computed grouped by year and severity.
+    ## `summarise()` has regrouped
+    ## the output.
+    ## ℹ Summaries were computed
+    ##   grouped by year and
+    ##   severity.
     ## ℹ Output is grouped by year.
-    ## ℹ Use `summarise(.groups = "drop_last")` to silence this
-    ##   message.
-    ## ℹ Use `summarise(.by = c(year, severity))` for per-operation
-    ##   grouping (`?dplyr::dplyr_by`) instead.
+    ## ℹ Use `summarise(.groups =
+    ##   "drop_last")` to silence
+    ##   this message.
+    ## ℹ Use `summarise(.by =
+    ##   c(year, severity))` for
+    ##   per-operation grouping
+    ##   (`?dplyr::dplyr_by`)
+    ##   instead.
 
 | year       |  AV |    C |  CH |  CP |    G |  NV |
 |:-----------|----:|-----:|----:|----:|-----:|----:|
