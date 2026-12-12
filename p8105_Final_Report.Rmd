@@ -63,6 +63,15 @@ Inspectors recorded 11,586 citations across all severity levels. About one-third
 
 The distribution was right-skewed. The middle 50% of inspections had zero to two citations, and the highest count was 13 citations in a single visit.
 
+### Concentration of critical violations
+
+We ranked all 2,274 cafeterias from most to fewest critical violations and calculated the share of all 4,034 critical violations accounted for by the top cafeterias. 
+
+![Cumulative share of all critical violations by cafeterias ranked from most to fewest critical violations.](cafeterias_files/figure-html/unnamed-chunk-3-1.png)
+
+
+If violations were spread evenly, the top 10% of cafeterias would account for about 10% of the critical violations. Instead, the top 10% (227 cafeterias) accounted for ~36% of all critical violations, and 50% of critical violations were concentrated in ~16% of cafeterias. About one-third of cafeterias (32.2%) had no critical violations during the study period.
+
 ### Common critical violations and co-occurrence
 
 We ranked the ten most frequently cited critical violation codes across public and private school cafeterias. A single inspection could contribute multiple citations.
