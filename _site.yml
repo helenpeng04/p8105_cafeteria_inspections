@@ -7,7 +7,7 @@ navbar:
       href: index.html
     - text: "Data & Methods"
       href: data.html
-    - text: "Cited Violations"
+    - text: "Violations"
       href: violation.html
     - text: "Public vs Private"
       href: pp.html
