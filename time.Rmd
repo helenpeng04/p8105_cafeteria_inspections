@@ -59,7 +59,7 @@ monthly_counts |>
   )
 ```
 
-Monthly inspection counts ranged from `r min(monthly_counts$n_inspections)` to `r max(monthly_counts$n_inspections)` inspections. March 2026, July 2026, and June 2025 had the highest number of inspections. 
+Monthly inspection counts ranged from `r min(monthly_counts$n_inspections)` to `r max(monthly_counts$n_inspections)` inspections, where March 2026, July 2026, and June 2025 had the highest number of inspections. 
 
 We then determined the temporal trends in inspections over the study period and display them below:
 
@@ -77,17 +77,16 @@ monthly_counts |>
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 ```
 
-Note: at the time of analysis, the November 2026 data collection was not yet complete.
+As confirmed in the previous table, late spring to fall tended to have the highest number of inspections per month, with fewer inspections around later summer (August, September).
 
-We see that in the late summer (August, September) there are fewer inspections. 
-
-Given that the number of inspections varied over time and we had incomplete data for November 2026, we decided to use the proportion of inspections with critical violations moving forward. 
+Given that the number of inspections varied over time and we had incomplete data for November 2026, we decided to use the proportion of inspections with critical violations moving forward for better comparability.
 
 ## Proportion of Inspections with Critical Violations by Borough and School Type
 
-We next wanted to determine the change in proportion of inspections with critical violations by borough and school type over time. 
+In this plot, we next examined the change in proportion of inspections with critical violations by borough and school type over time. 
 
 First, we determined the proportion of inspections with critical violations by grouping by borough and displayed as follows: 
+
 ```{r echo=FALSE, message=FALSE}
 inspection_df |> 
   group_by(borough, month) |> 
@@ -105,7 +104,7 @@ inspection_df |>
     color = "Borough")
 ```
 
-Brooklyn appeared to have the largest proportion towards the beggining of the study period. However, by ~ July 2026, Manhattan appeared to surpass Brooklyn. Staten Island had a few inspections without critical violations, but it is worth noting that they had the least amount of inspections out of all the boroughs are previously described (see Boroughs page). 
+Brooklyn appeared to have the largest proportion towards the beginning of the study period. However, by ~ July 2026, Manhattan appeared to surpass Brooklyn. Staten Island had a few inspections without critical violations, but it is worth noting that they had the least amount of inspections out of all the boroughs are previously described (see Boroughs page). 
 
 
 Next, the proportion of inspections with critical violations by school sector (public vs private) was determined and displayed over time. 
@@ -152,7 +151,7 @@ We see that in July 2025 (and August 2025), the number of inspections was low in
 
 ## Top Five Proportion of Critical Violation Codes Over Time
 
-We then determined whether the top five most common proportion of critical violation codes varied over time. The top five most common proportions of critical violation codes were tabulated first and compared in 2025 versus 2026.  
+Inspired by the top ten critical violation codes (listed in violations tab), we investigated whether the top five most common proportion of critical violation codes varied over time. The top five most common proportions of critical violation codes were tabulated first and compared in 2025 versus 2026.
 
 ```{r echo=FALSE}
 critical_df =

@@ -62,8 +62,8 @@ cafeteria_ranking |>
   select(rank, cafeteria_id, sector, n_critical, share_of_citations) |>
   knitr::kable(
     digits = 1,
-    col.names = c("Rank", "Cafeteria ID", "Sector", "Critical Violatoins", "% of all critical violations"),
-    caption = "Ten cafeterias with the most critical citations"
+    col.names = c("Rank", "Cafeteria ID", "Sector", "Critical Violations", "% of all critical violations"),
+    caption = "Twenty cafeterias with the most critical citations"
   )
 
 n_cafeterias = nrow(cafeteria_sum_cv)
