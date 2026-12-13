@@ -17,7 +17,7 @@ inspections = cafeteria_data$inspections
 
 ## Motivation
 
-Students and families rely on school cafeterias for breakfast and lunch, but they rarely see how that food is stored, handled, or prepared. Food safety inspections can identify problems such as unsafe holding temperatures, inadequate handwashing facilities, or signs of pests before they lead to illness. Knowing which violations are most common can help schools identify where to focus their food safety efforts. We analyzed 2025-2026 NYC public and private school cafeteria inspections to identify the most frequently cited critical violations and examine how inspection findings varied by borough, school sector, and month.
+Students and families often rely on school cafeterias for breakfast and lunch, but they rarely see how that food is stored, handled, or prepared. Food safety inspections can identify problems such as unsafe holding temperatures, inadequate handwashing facilities, or signs of pests before they lead to illness. Knowing which violations are most common can help schools identify where to focus their food safety efforts. We analyzed 2025-2026 NYC public and private school cafeteria inspections to identify the most frequently cited critical violations and examine how inspection findings varied by borough, school sector, and month.
 
 ## Related work
 
